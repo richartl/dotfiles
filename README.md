@@ -168,8 +168,9 @@ Workspaces por monitor: 1, 3, 4 y 5 en el DELL P2722H (izquierdo); 2 y 6–9 en 
 - Chrome, según el perfil del título de la ventana: "Ricardo" → 1, "Bujia" → 3, "Red Hat" → 5
 - app BujiOps → 3
 
-Spotify flota. Todo eso está en la sección APPS POR WORKSPACE de `aerospace.toml`. Si esos monitores no están, todo
-cae en la pantalla principal.
+Spotify flota. Todo eso está en la sección APPS POR WORKSPACE de `aerospace.toml`. Si esos monitores no están: con solo la
+MacBook todo cae en su pantalla; con un monitor ajeno (un proyector), 1, 3, 4 y 5 quedan en la pantalla
+principal y 2 y 6–9 en la otra, así que `alt+shift+2` manda la ventana a presentar.
 
 ### SketchyBar
 

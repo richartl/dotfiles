@@ -50,25 +50,24 @@ persistent-workspaces = [
 #
 # (qué app va a cada workspace: ver APPS POR WORKSPACE)
 #
-# Si el monitor indicado no existe:
-# usa el monitor MAIN como fallback.
-#
-# Por eso, cuando uses solamente la MacBook:
-# 1..9 funcionarán todos en la pantalla de la Mac.
+# Si el monitor indicado no existe, se usa el siguiente patrón de la lista:
+# - Solo la MacBook: todo cae en MAIN, 1..9 en la pantalla de la Mac.
+# - Un monitor ajeno (proyector, oficina): 1 3 4 5 en MAIN y 2 6-9 en SECONDARY,
+#   el que no es principal. Para presentar: alt+shift+2 manda la ventana allá.
 
 [workspace-to-monitor-force-assignment]
 
 1 = ['^DELL P2722H$', 'main']
-2 = ['^DELL S2725H$', 'main']
+2 = ['^DELL S2725H$', 'secondary', 'main']
 3 = ['^DELL P2722H$', 'main']
 4 = ['^DELL P2722H$', 'main']
 
 5 = ['^DELL P2722H$', 'main']
 
-6 = ['^DELL S2725H$', 'main']
-7 = ['^DELL S2725H$', 'main']
-8 = ['^DELL S2725H$', 'main']
-9 = ['^DELL S2725H$', 'main']
+6 = ['^DELL S2725H$', 'secondary', 'main']
+7 = ['^DELL S2725H$', 'secondary', 'main']
+8 = ['^DELL S2725H$', 'secondary', 'main']
+9 = ['^DELL S2725H$', 'secondary', 'main']
 
 
 # ============================================
