@@ -4,26 +4,67 @@ Entorno reproducible para macOS (Apple Silicon e Intel) y, opcionalmente, Linux.
 
 ## Instalación
 
+En una Mac nueva:
+
 ```sh
-git clone <url-del-repo> ~/Developer/personal/dotfiles
+xcode-select --install            # trae git
+git clone https://github.com/richartl/dotfiles.git ~/Developer/personal/dotfiles
 cd ~/Developer/personal/dotfiles
 ./bootstrap.sh
 exec zsh
 ```
 
-Puedes correr `./bootstrap.sh` las veces que quieras. Solo instala o cambia lo que falte.
+El clone va por HTTPS porque la llave SSH todavía no existe. Después puedes cambiar el remote:
+`git remote set-url origin git@github.com-me:richartl/dotfiles.git`.
 
-Qué hace:
+`./bootstrap.sh` instala primero el módulo `base` (Homebrew, fzf, git…) y luego abre un menú
+para escoger qué más instalar (TAB marca, ENTER instala). Sin fzf cae a un menú numerado.
 
-1. Instala Homebrew si falta.
-2. Corre `brew bundle` con el `Brewfile`.
-3. Instala mise, enlaza `mise/config.toml` a `~/.config/mise/config.toml` y corre `mise install`.
-4. Enlaza los dotfiles: nvim, tmux, starship y ghostty (ver abajo).
-5. Clona [wd](https://github.com/mfaerevaag/wd) en `~/.local/wd` si falta.
-6. Agrega a `~/.zshrc` un bloque `# >>> devops-env >>>` que carga `zsh/zshrc`. Nunca lo duplica.
+```sh
+./bootstrap.sh                  # menú
+./bootstrap.sh --list           # módulos y si ya están instalados (✓ / ·)
+./bootstrap.sh aerospace nvim   # solo esos (sus dependencias se agregan solas)
+./bootstrap.sh --all            # todo menos work
+```
+
+Puedes correrlo las veces que quieras: solo instala o enlaza lo que falte. No actualiza lo que
+ya está instalado (para eso, `brew upgrade` y `mise upgrade`).
+
+### Módulos
+
+| Módulo | Qué instala | Depende de |
+|---|---|---|
+| `base` | Homebrew, git, curl, jq, fzf, ripgrep, fd, shellcheck, mise | — |
+| `shell` | plugins de zsh, starship, zoxide, eza, bat, wd y el bloque `devops-env` en `~/.zshrc` | base |
+| `terminal` | Ghostty, JetBrainsMono Nerd Font, tmux | base |
+| `git` | gh, lazygit, colores fanzine de git | base |
+| `nvim` | Neovim (LazyVim), lua-language-server, stylua; restaura plugins de `lazy-lock.json` | base, git |
+| `devops` | mise (`mise/config.toml`) + psql, yq, httpie | base |
+| `containers` | docker CLI, docker-compose, colima | base |
+| `cli` | btop, htop, dust, duf, entr, hyperfine, tldr, watch, wget, rclone, ffmpeg, imagemagick | base |
+| `aerospace` | AeroSpace (tiling estilo i3) + bordes fanzine con JankyBorders | base |
+| `apps` | Raycast, Karabiner-Elements | base |
+| `macos` | `defaults` para AeroSpace (Mission Control agrupado, Spaces compartidos entre pantallas) y Finder | — |
+| `work` | gcloud, session-manager-plugin, sqlcl, openjdk, oc, cloud-sql-proxy (no entra en `--all`) | base |
+
+Cada módulo es `modules/<nombre>.sh` (con `DESC`, `DEPS`, `is_installed` e `install`) y sus
+paquetes van en `brew/<nombre>.Brewfile`. Para agregar uno, crea ambos y agrégalo a `MODULES` en
+`bootstrap.sh`.
 
 Si un destino ya existía como archivo real, se respalda como `<archivo>.bak.<fecha>` antes de
 enlazarlo.
+
+### AeroSpace
+
+Atajos (estilo i3, con `alt`): `hjkl` foco, `shift+hjkl` mover, `1-9` workspace,
+`shift+1-9` mandar ventana, `ctrl+h/l` otro monitor, `/` orientación, `f` fullscreen,
+`shift+space` flotante, `r` modo resize, `tab` workspace anterior, `shift+c` recargar.
+Los workspaces 1–4 van al DELL P2722H y 5–9 al DELL S2725H. Si esos monitores no están, todo
+cae en la pantalla principal.
+
+La primera vez, macOS pide permiso de Accesibilidad para AeroSpace. `spans-displays` (módulo
+`macos`) aplica después de cerrar sesión. `borders` compila desde código y necesita Xcode o
+las Command Line Tools al día. Si falla, AeroSpace funciona igual, sin bordes.
 
 ## Dotfiles
 
@@ -38,6 +79,8 @@ enlazarlo.
 | `eza/` | `~/.config/eza` | `theme.yml`; `zsh/zshrc` exporta `EZA_CONFIG_DIR` |
 | `git/fanzine.gitconfig` | incluido desde `~/.gitconfig` | solo colores; tu identidad queda local |
 | `lazygit/` | `~/.config/lazygit` | `zsh/zshrc` exporta `LG_CONFIG_FILE` |
+| `aerospace/aerospace.toml` | `~/.config/aerospace/aerospace.toml` | tiling estilo i3 |
+| `borders/bordersrc` | `~/.config/borders/bordersrc` | borde rosa en la ventana con foco; `brew services` |
 
 Todo usa la misma paleta "fanzine" (tinta `#0b0b0b`, papel `#efe9dc`, rosa `#ff2a6d`,
 ácido `#f7e600`, sangre `#e10600`, xerox `#2de2e6`). Si cambias un color, cámbialo en todos.
@@ -59,14 +102,7 @@ es propio de una máquina va ahí, fuera del bloque `devops-env`.
 | node | mise | lts | respeta `.nvmrc` / `.node-version` |
 | ansible | mise (`pipx:ansible-core`) | latest | incluye las colecciones `ansible` y `boto3` |
 | uv | mise | latest | backend para herramientas de Python |
-| git, jq, fzf, ripgrep, shellcheck | Brewfile | — | |
-| mise | Brewfile | — | |
-| gh, lazygit | Brewfile | — | `gh auth login` una vez por máquina |
-| zsh-autosuggestions, zsh-syntax-highlighting | Brewfile | — | |
-| zoxide, starship, eza, bat | Brewfile | — | |
-| tmux, neovim | Brewfile | — | |
-| libpq (psql) | Brewfile | — | |
-| Ghostty, JetBrainsMono Nerd Font | Brewfile (cask) | — | solo macOS |
+| Utilidades y apps | `brew/<módulo>.Brewfile` | — | ver la tabla de módulos |
 
 ## Agregar una herramienta
 
@@ -75,7 +111,9 @@ es propio de una máquina va ahí, fuera del bloque `devops-env`.
   mise use -g <herramienta>@latest   # escribe en mise/config.toml por el symlink
   ```
   Para buscar el nombre: `mise registry | grep <nombre>`.
-- **Sin versión relevante** (utilidades, apps): agrégala al `Brewfile` y corre `./bootstrap.sh`.
+- **Sin versión relevante** (utilidades, apps): agrégala al `brew/<módulo>.Brewfile` que
+  corresponda y corre `./bootstrap.sh <módulo>`. Si viene de un tap de terceros, el módulo
+  debe llamar `brew_trust` antes (Homebrew no los carga sin eso).
 - Si aplica, agrégala también a `docker/Dockerfile`.
 - Agrégala a la tabla de arriba.
 

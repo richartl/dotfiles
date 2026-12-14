@@ -1,0 +1,271 @@
+# ============================================
+# AeroSpace - configuración estilo i3
+# Multi-monitor + fallback a MacBook
+# ============================================
+
+config-version = 2
+
+start-at-login = true
+auto-reload-config = true
+
+# Mantener el árbol limpio
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+
+# Layout por defecto
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+
+
+# ============================================
+# WORKSPACES PERSISTENTES
+# ============================================
+
+# Mantiene disponibles los workspaces incluso
+# cuando están vacíos.
+persistent-workspaces = [
+    "1", "2", "3", "4",
+    "5", "6", "7", "8", "9"
+]
+
+
+# ============================================
+# ASIGNACIÓN DE WORKSPACES A MONITORES
+# ============================================
+
+# Con los dos Dell conectados:
+#
+# DELL P2722H        DELL S2725
+# ───────────        ──────────
+# 1 2 3 4            5 6 7 8 9
+#
+# Si el monitor indicado no existe:
+# usa el monitor MAIN como fallback.
+#
+# Por eso, cuando uses solamente la MacBook:
+# 1..9 funcionarán todos en la pantalla de la Mac.
+
+[workspace-to-monitor-force-assignment]
+
+1 = ['^DELL P2722H$', 'main']
+2 = ['^DELL S2725H$', 'main']
+3 = ['^DELL P2722H$', 'main']
+4 = ['^DELL P2722H$', 'main']
+
+5 = ['^DELL S2725H$', 'main']
+6 = ['^DELL S2725H$', 'main']
+7 = ['^DELL S2725H$', 'main']
+8 = ['^DELL S2725H$', 'main']
+9 = ['^DELL S2725H$', 'main']
+
+
+# ============================================
+# GAPS
+# ============================================
+
+[gaps]
+
+inner.horizontal = 8
+inner.vertical = 8
+
+outer.left = 8
+outer.bottom = 8
+outer.top = 8
+outer.right = 8
+
+
+# ============================================
+# MODO PRINCIPAL
+# ============================================
+
+[mode.main.binding]
+
+
+# ============================================
+# NAVEGACIÓN DE VENTANAS
+# ============================================
+
+# Vim style:
+#
+#       K
+#       ↑
+#   H ←   → L
+#       ↓
+#       J
+
+alt-h = 'focus left'
+alt-j = 'focus down'
+alt-k = 'focus up'
+alt-l = 'focus right'
+
+
+# ============================================
+# MOVER VENTANAS
+# ============================================
+
+alt-shift-h = 'move left'
+alt-shift-j = 'move down'
+alt-shift-k = 'move up'
+alt-shift-l = 'move right'
+
+
+# ============================================
+# WORKSPACES
+# ============================================
+
+# Alt + número
+# Ir al workspace.
+#
+# 1-4 -> DELL P2722H
+# 5-9 -> DELL S2725
+
+alt-1 = 'workspace 1'
+alt-2 = 'workspace 2'
+alt-3 = 'workspace 3'
+alt-4 = 'workspace 4'
+
+alt-5 = 'workspace 5'
+alt-6 = 'workspace 6'
+alt-7 = 'workspace 7'
+alt-8 = 'workspace 8'
+alt-9 = 'workspace 9'
+
+
+# ============================================
+# MANDAR VENTANA A WORKSPACE
+# ============================================
+
+# Alt + Shift + número
+#
+# Mueve solamente la ventana actual.
+#
+# También sirve para mover ventanas
+# de un monitor al otro:
+#
+# Alt + Shift + 2
+# -> ventana al P2722H
+#
+# Alt + Shift + 6
+# -> ventana al S2725
+
+alt-shift-1 = 'move-node-to-workspace 1'
+alt-shift-2 = 'move-node-to-workspace 2'
+alt-shift-3 = 'move-node-to-workspace 3'
+alt-shift-4 = 'move-node-to-workspace 4'
+
+alt-shift-5 = 'move-node-to-workspace 5'
+alt-shift-6 = 'move-node-to-workspace 6'
+alt-shift-7 = 'move-node-to-workspace 7'
+alt-shift-8 = 'move-node-to-workspace 8'
+alt-shift-9 = 'move-node-to-workspace 9'
+
+
+# ============================================
+# NAVEGAR DIRECTAMENTE ENTRE MONITORES
+# ============================================
+
+# Cambiar el foco al monitor anterior/siguiente.
+#
+# Útil cuando quieres trabajar directamente
+# con el contenido actualmente visible
+# en el otro monitor.
+
+alt-ctrl-h = 'focus-monitor --wrap-around prev'
+alt-ctrl-l = 'focus-monitor --wrap-around next'
+
+
+# ============================================
+# LAYOUT
+# ============================================
+
+# Alternar orientación:
+#
+# lado a lado:
+#
+# ┌────────┬────────┐
+# │        │        │
+# │        │        │
+# └────────┴────────┘
+#
+# arriba / abajo:
+#
+# ┌─────────────────┐
+# │                 │
+# ├─────────────────┤
+# │                 │
+# └─────────────────┘
+
+alt-slash = 'layout tiles horizontal vertical'
+
+
+# ============================================
+# FLOATING / TILING
+# ============================================
+
+alt-shift-space = 'layout floating tiling'
+
+
+# ============================================
+# FULLSCREEN
+# ============================================
+
+alt-f = 'fullscreen'
+
+
+# ============================================
+# WORKSPACE ANTERIOR
+# ============================================
+
+# Similar a Alt+Tab pero entre workspaces.
+
+alt-tab = 'workspace-back-and-forth'
+
+
+# ============================================
+# BALANCEAR VENTANAS
+# ============================================
+
+# Reparte nuevamente el espacio entre
+# las ventanas del workspace.
+
+alt-shift-b = 'balance-sizes'
+
+
+# ============================================
+# RESIZE MODE
+# ============================================
+
+# Alt + R entra al modo resize.
+
+alt-r = 'mode resize'
+
+
+# ============================================
+# MANTENIMIENTO
+# ============================================
+
+# Recargar este archivo.
+
+alt-shift-c = 'reload-config'
+
+
+# ============================================
+# RESIZE MODE
+# ============================================
+
+[mode.resize.binding]
+
+# H/L cambia ancho
+h = 'resize width -50'
+l = 'resize width +50'
+
+# J/K cambia alto
+j = 'resize height +50'
+k = 'resize height -50'
+
+# Balancear tamaños
+b = 'balance-sizes'
+
+# Salir
+enter = 'mode main'
+esc = 'mode main'

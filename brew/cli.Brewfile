@@ -1,0 +1,13 @@
+# Módulo cli: utilidades extra.
+brew "btop"
+brew "htop"
+brew "dust"
+brew "duf"
+brew "entr"
+brew "hyperfine"
+brew "tldr"
+brew "watch"
+brew "wget"
+brew "rclone"
+brew "ffmpeg"
+brew "imagemagick"

@@ -5,11 +5,16 @@ opcionalmente, Linux. En una máquina nueva: clonar y correr `./bootstrap.sh`.
 
 ## Estructura
 
-- `bootstrap.sh`: punto de entrada. Instala Homebrew, corre `brew bundle`, instala mise,
-  enlaza su config, corre `mise install`, enlaza los dotfiles, clona `wd` y agrega el
-  bloque `devops-env` a `~/.zshrc`.
-- `lib/common.sh`: helpers (`log`, `link_file`, `ensure_block`, `load_brew_env`).
-- `Brewfile`: utilidades sin versión importante y apps (casks dentro de `if OS.mac?`).
+- `bootstrap.sh`: punto de entrada. Menú (fzf, o numerado sin fzf) para escoger módulos;
+  también `--list`, `--all` y `./bootstrap.sh <módulo>...`. Resuelve dependencias y corre
+  cada módulo en su propio proceso con `lib/run-module.sh`. Debe funcionar con bash 3.2.
+- `modules/<nombre>.sh`: un módulo = `DESC`, `DEPS`, `is_installed()` (rápido, sin red) e
+  `install()` (idempotente). Para agregar uno, súmalo también a `MODULES` en `bootstrap.sh`.
+- `lib/common.sh`: helpers (`log`, `link_file`, `ensure_block`, `load_brew_env`, `is_linked`,
+  `brew_bundle`, `brewfile_satisfied`, `brew_trust`).
+- `brew/<módulo>.Brewfile`: utilidades sin versión importante y apps de cada módulo (casks
+  dentro de `if OS.mac?`). `brew_bundle` no actualiza lo ya instalado. Los taps de terceros
+  necesitan `brew_trust` en el módulo.
 - `mise/config.toml`: herramientas con versión. Enlazado a `~/.config/mise/config.toml`.
 - `zsh/zshrc`: config portable de zsh (brew, mise, plugins, aliases, funciones). `~/.zshrc`
   sigue siendo un archivo local que solo la carga desde el bloque `devops-env`. Lo
@@ -23,12 +28,14 @@ opcionalmente, Linux. En una máquina nueva: clonar y correr `./bootstrap.sh`.
   - `eza/` → `~/.config/eza` (`theme.yml`; necesita `EZA_CONFIG_DIR` en macOS)
   - `lazygit/` → `~/.config/lazygit` (necesita `LG_CONFIG_FILE` en macOS; lazygit puede
     reescribir `config.yml` al migrar opciones de una versión a otra, así que revisa su diff)
+  - `aerospace/aerospace.toml` → `~/.config/aerospace/aerospace.toml` (tiling estilo i3)
+  - `borders/bordersrc` → `~/.config/borders/bordersrc` (JankyBorders, corre con `brew services`)
 - `git/fanzine.gitconfig`: solo colores de git. Bootstrap lo agrega a `~/.gitconfig` con
   `include.path`. Nunca versionar `~/.gitconfig` completo, porque contiene nombre, correo y
   configuración de cada máquina.
 - Estilo visual "fanzine": tmux, nvim (`nvim/colors/fanzine.lua`), ghostty, starship, fzf
-  (en `zsh/zshrc`), bat, eza, git y lazygit comparten una misma paleta. Al cambiar un color o agregar
-  una herramienta con colores, mantenerla en esa paleta.
+  (en `zsh/zshrc`), bat, eza, git, lazygit y borders comparten una misma paleta. Al cambiar
+  un color o agregar una herramienta con colores, mantenerla en esa paleta.
 - `docker/`: imagen "toolbox" opcional y wrapper `devops-run` (secundario: CI o máquinas ajenas).
 - `legacy/`: dotfiles viejos de Linux/i3. No se usan en el bootstrap.
 
@@ -40,7 +47,8 @@ opcionalmente, Linux. En una máquina nueva: clonar y correr `./bootstrap.sh`.
 - Nunca guardar secretos ni credenciales en el repo (`~/.aws`, `~/.kube`, `~/.ssh`, `.env`,
   tfvars, tfstate, etc. se quedan fuera).
 - Al agregar una herramienta:
-  1. Si tiene versión relevante → `mise/config.toml`; si no → `Brewfile`.
+  1. Si tiene versión relevante → `mise/config.toml`; si no → el `brew/<módulo>.Brewfile`
+     que corresponda (o un módulo nuevo).
   2. Si aplica, también en `docker/Dockerfile`.
   3. Documentarla en la tabla del `README.md`.
 - Preferir versiones `latest` en el config global, salvo que el usuario pida fijar una.

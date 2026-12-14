@@ -1,102 +1,133 @@
 #!/usr/bin/env bash
-# Instala y configura el entorno DevOps. Idempotente: se puede correr N veces.
+# Instalador por módulos del entorno. Idempotente: se puede correr N veces.
+#
+#   ./bootstrap.sh                  menú para escoger módulos
+#   ./bootstrap.sh aerospace nvim   instala esos módulos (y sus dependencias)
+#   ./bootstrap.sh --all            instala todo
+#   ./bootstrap.sh --list           muestra los módulos y si ya están instalados
+#
+# Compatible con el bash 3.2 que trae macOS (máquina nueva sin nada instalado).
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export REPO_DIR
 # shellcheck source=lib/common.sh
 source "$REPO_DIR/lib/common.sh"
 
 OS="$(os_name)"
 [[ "$OS" == unknown ]] && die "Sistema operativo no soportado: $(uname -s)"
 
-install_homebrew() {
-  log "Homebrew"
-  if command -v brew >/dev/null 2>&1 || load_brew_env; then
-    ok "Homebrew ya instalado ($(brew --prefix))"
+# Orden de instalación y del menú. Cada uno vive en modules/<nombre>.sh.
+MODULES=(base shell terminal git nvim devops containers cli aerospace apps macos work)
+# Lo que instala --all (work es solo para la máquina del trabajo).
+ALL_MODULES=(base shell terminal git nvim devops containers cli aerospace apps macos)
+
+module() { bash "$REPO_DIR/lib/run-module.sh" "$@"; }
+
+usage() {
+  sed -n '2,7s/^# \{0,1\}//p' "$0"
+}
+
+# Imprime una línea por módulo: nombre, estado y descripción.
+list_modules() {
+  local m mark
+  load_brew_installed
+  for m in "${MODULES[@]}"; do
+    if module check "$m" >/dev/null 2>&1; then
+      mark=$'\033[1;32m✓\033[0m'
+    else
+      mark=$'\033[2m·\033[0m'
+    fi
+    printf '%-11s %s  %s\n' "$m" "$mark" "$(module desc "$m")"
+  done
+}
+
+# Menú interactivo; imprime los módulos elegidos, uno por línea.
+choose_modules() {
+  local lines
+  lines="$(list_modules)"
+  if command -v fzf >/dev/null 2>&1; then
+    printf '%s\n' "$lines" | fzf --multi --ansi --reverse --height=~70% \
+      --prompt='Instalar ❯ ' --pointer='▶' --marker='✓' \
+      --header=$'TAB: marcar · CTRL-A: todos · ENTER: instalar · ESC: salir\n✓ = ya instalado (correrlo de nuevo actualiza)' \
+      --bind='ctrl-a:select-all' |
+      awk '{ print $1 }' || true
     return 0
   fi
-  NONINTERACTIVE=1 /bin/bash -c \
-    "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  load_brew_env || die "Homebrew se instaló pero no se encontró el binario"
-  ok "Homebrew instalado"
+
+  # Sin fzf: menú numerado.
+  local i=1 m answer n
+  printf '%s\n' "$lines" | while IFS= read -r m; do printf '%2d) %s\n' "$i" "$m"; i=$((i + 1)); done >&2
+  printf 'Números separados por espacio (a = todos, vacío = salir): ' >&2
+  read -r answer || answer=""
+  [[ "$answer" == a ]] && { printf '%s\n' "${ALL_MODULES[@]}"; return 0; }
+  for n in $answer; do
+    [[ "$n" =~ ^[0-9]+$ ]] && (( n >= 1 && n <= ${#MODULES[@]} )) && echo "${MODULES[n - 1]}"
+  done
+  return 0
 }
 
-brew_bundle() {
-  log "brew bundle"
-  if brew bundle check --file="$REPO_DIR/Brewfile" >/dev/null 2>&1; then
-    ok "Brewfile ya satisfecho"
-  else
-    brew bundle install --file="$REPO_DIR/Brewfile"
-  fi
+# Agrega el módulo y sus dependencias (antes que él) a ORDER, sin repetir.
+ORDER=""
+resolve() {
+  local m="$1" d
+  case " $ORDER " in *" $m "*) return 0 ;; esac
+  [[ -f "$REPO_DIR/modules/$m.sh" ]] || die "Módulo desconocido: $m (usa --list)"
+  for d in $(module deps "$m"); do resolve "$d"; done
+  ORDER="$ORDER $m"
 }
 
-setup_mise() {
-  log "mise"
-  command -v mise >/dev/null 2>&1 || brew install mise
-  ok "$(mise --version)"
+install_modules() {
+  local m wanted=" $* "
+  ORDER=""
+  # Respeta el orden de MODULES aunque se pidan en otro orden.
+  for m in "${MODULES[@]}"; do
+    case "$wanted" in *" $m "*) resolve "$m" ;; esac
+  done
+  for m in "$@"; do resolve "$m"; done # valida nombres desconocidos
 
-  link_file "$REPO_DIR/mise/config.toml" "$HOME/.config/mise/config.toml"
-
-  log "mise install"
-  MISE_YES=1 mise install
-}
-
-setup_dotfiles() {
-  log "Dotfiles"
-  link_file "$REPO_DIR/nvim"                   "$HOME/.config/nvim"
-  link_file "$REPO_DIR/tmux/tmux.conf"         "$HOME/.tmux.conf"
-  link_file "$REPO_DIR/starship/starship.toml" "$HOME/.config/starship.toml"
-  link_file "$REPO_DIR/ghostty/config"         "$HOME/.config/ghostty/config"
-  link_file "$REPO_DIR/bat"                    "$HOME/.config/bat"
-  link_file "$REPO_DIR/eza"                    "$HOME/.config/eza"
-  link_file "$REPO_DIR/lazygit"                "$HOME/.config/lazygit"
-
-  # bat solo ve temas nuevos después de reconstruir su caché.
-  if command -v bat >/dev/null 2>&1; then
-    bat cache --build >/dev/null
-    ok "caché de temas de bat reconstruida"
-  fi
-}
-
-setup_git() {
-  log "git (colores fanzine)"
-  # Solo agrega un include: la identidad y el resto de ~/.gitconfig quedan locales.
-  local inc="$REPO_DIR/git/fanzine.gitconfig" current
-  current="$(git config --global --get-all include.path || true)"
-  if grep -qxF "$inc" <<<"$current"; then
-    ok "$HOME/.gitconfig ya incluye $inc"
-  else
-    git config --global --add include.path "$inc"
-    ok "$HOME/.gitconfig ahora incluye $inc"
-  fi
-}
-
-setup_wd() {
-  log "wd (warp directories)"
-  if [[ -d "$HOME/.local/wd/.git" ]]; then
-    ok "wd ya instalado"
-  else
-    mkdir -p "$HOME/.local"
-    git clone --depth 1 https://github.com/mfaerevaag/wd.git "$HOME/.local/wd"
-  fi
-}
-
-setup_shell() {
-  log "Activación en zsh"
-  ensure_block "$HOME/.zshrc" "devops-env" \
-    "[ -f \"$REPO_DIR/zsh/zshrc\" ] && source \"$REPO_DIR/zsh/zshrc\""
+  log "Módulos a instalar:$ORDER"
+  for m in $ORDER; do
+    printf '\n'
+    log "[$m] $(module desc "$m")"
+    module install "$m" || die "Falló el módulo $m (puedes corregir y volver a correr)"
+    # Si base acaba de instalar Homebrew, los siguientes módulos ya lo ven.
+    command -v brew >/dev/null 2>&1 || load_brew_env || true
+  done
+  printf '\n'
+  log "Listo. Abre una terminal nueva o corre: exec zsh"
 }
 
 main() {
+  command -v brew >/dev/null 2>&1 || load_brew_env || true
+
+  case "${1:-}" in
+    -h|--help) usage; return 0 ;;
+    -l|--list) list_modules; return 0 ;;
+    -a|--all)  install_modules "${ALL_MODULES[@]}"; return 0 ;;
+    "") ;;
+    -*) die "Opción desconocida: $1 (usa --help)" ;;
+    *)  install_modules "$@"; return 0 ;;
+  esac
+
+  [[ -t 0 && -t 1 ]] || die "Sin terminal interactiva: pasa módulos o --all (usa --help)"
+
   log "Bootstrap ($OS/$(uname -m)) desde $REPO_DIR"
-  install_homebrew
-  brew_bundle
-  setup_mise
-  setup_dotfiles
-  setup_git
-  setup_wd
-  setup_shell
-  log "Listo. Abre una terminal nueva o corre: exec zsh"
+  # base trae Homebrew y fzf, que el menú necesita: va primero si falta.
+  if ! module check base >/dev/null 2>&1; then
+    log "Primero el módulo base (Homebrew, fzf, git...)"
+    install_modules base
+    unset BREW_INSTALLED
+  fi
+
+  local picked
+  picked="$(choose_modules)"
+  if [[ -z "$picked" ]]; then
+    log "Nada seleccionado"
+    return 0
+  fi
+  # shellcheck disable=SC2086 # una palabra por módulo
+  install_modules $picked
 }
 
 # Solo corre main si se ejecuta directo (permite hacer `source` para pruebas).

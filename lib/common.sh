@@ -83,3 +83,53 @@ ensure_block() {
   fi
   rm -f "$tmp"
 }
+
+# is_linked <origen> <destino>: el destino ya es un symlink al origen.
+is_linked() {
+  [[ -L "$2" && "$(readlink "$2")" == "$1" ]]
+}
+
+# brew_bundle <Brewfile>: instala lo que falte. No actualiza lo ya instalado
+# (para eso: brew upgrade).
+brew_bundle() {
+  local file="$1"
+  if HOMEBREW_BUNDLE_NO_UPGRADE=1 brew bundle check --file="$file" >/dev/null 2>&1; then
+    ok "$(basename "$file") ya satisfecho"
+  else
+    HOMEBREW_BUNDLE_NO_UPGRADE=1 brew bundle install --file="$file"
+  fi
+}
+
+# brew_trust <formula|cask> <usuario/tap/nombre>
+# Homebrew no carga paquetes de taps de terceros hasta confiar en ellos.
+brew_trust() {
+  local kind="$1" name="$2"
+  if brew trust --json v1 2>/dev/null | grep -qF "\"$name\""; then
+    ok "$name ya es de confianza"
+  else
+    brew trust "--$kind" "$name"
+    ok "$name marcado como de confianza"
+  fi
+}
+
+# load_brew_installed: guarda en BREW_INSTALLED (exportada, así los procesos hijos
+# no repiten `brew list`) los paquetes instalados, separados por espacios.
+load_brew_installed() {
+  [[ -n "${BREW_INSTALLED:-}" ]] && return 0
+  command -v brew >/dev/null 2>&1 || return 0
+  BREW_INSTALLED=" $({ brew list --formula -1; brew list --cask -1; } 2>/dev/null | tr '\n' ' ')"
+  export BREW_INSTALLED
+}
+
+# brewfile_satisfied <Brewfile>: chequeo rápido (sin `brew bundle check`) de que
+# todo lo del Brewfile está instalado. Lee `brew list` una sola vez por proceso.
+brewfile_satisfied() {
+  local file="$1" pattern='brew|cask' name
+  command -v brew >/dev/null 2>&1 || return 1
+  [[ "$(os_name)" == macos ]] || pattern='brew'
+  load_brew_installed
+  while read -r name; do
+    [[ -z "$name" ]] && continue
+    case "$BREW_INSTALLED" in *" $name "*) ;; *) return 1 ;; esac
+  done < <(sed -nE "s/^[[:space:]]*($pattern)[[:space:]]+\"([^\"]+)\".*/\\2/p" "$file" | sed 's#.*/##')
+}
