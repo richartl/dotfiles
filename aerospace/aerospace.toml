@@ -99,6 +99,13 @@ outer.right = 0
 # ("… - Google Chrome - <perfil>"). Ventanas sin perfil en el título (p. ej. si
 # solo hay un perfil) se abren donde estés.
 
+# Ventanitas de atajos y notas (Ghostty con título fijo): flotan donde estés.
+# Van ANTES de la regla de Ghostty: AeroSpace aplica solo la primera que coincide.
+[[on-window-detected]]
+if.app-id = 'com.mitchellh.ghostty'
+if.window-title-regex-substring = '^(Atajos|Nota rápida)$'
+run = 'layout floating'
+
 [[on-window-detected]]
 if.app-id = 'com.mitchellh.ghostty'
 run = 'move-node-to-workspace 2'
@@ -344,6 +351,19 @@ alt-shift-b = 'balance-sizes'
 # Alt + R entra al modo resize.
 
 alt-r = 'mode resize'
+
+
+# ============================================
+# ATAJOS Y NOTAS
+# ============================================
+
+# alt+shift+a: lista de atajos (cheat) en una ventana flotante.
+# (alt+n y alt+? no: en teclado ABC escriben la ñ y el ¿)
+# zsh -ic carga el PATH y los colores de fzf de zsh/zshrc.
+alt-shift-a = 'exec-and-forget open -na Ghostty --args --title=Atajos --window-width=100 --window-height=32 --quit-after-last-window-closed=true --command="/bin/zsh -ic cheat"'
+
+# alt+shift+n: nota rápida (n). Escribe, Enter guarda (#tag la organiza), se cierra.
+alt-shift-n = 'exec-and-forget open -na Ghostty --args --title="Nota rápida" --window-width=90 --window-height=6 --quit-after-last-window-closed=true --command="/bin/zsh -ic n"'
 
 
 # ============================================

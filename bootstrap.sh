@@ -18,9 +18,9 @@ OS="$(os_name)"
 [[ "$OS" == unknown ]] && die "Sistema operativo no soportado: $(uname -s)"
 
 # Orden de instalación y del menú. Cada uno vive en modules/<nombre>.sh.
-MODULES=(base shell terminal git ssh nvim devops containers cli aerospace sketchybar apps macos work)
+MODULES=(base shell terminal git ssh nvim devops containers cli aerospace sketchybar notas apps macos work)
 # Lo que instala --all (work es solo para la máquina del trabajo).
-ALL_MODULES=(base shell terminal git ssh nvim devops containers cli aerospace sketchybar apps macos)
+ALL_MODULES=(base shell terminal git ssh nvim devops containers cli aerospace sketchybar notas apps macos)
 
 module() { bash "$REPO_DIR/lib/run-module.sh" "$@"; }
 

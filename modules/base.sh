@@ -1,10 +1,11 @@
 # shellcheck shell=bash disable=SC2034
-DESC="Homebrew, git, jq, fzf, ripgrep, fd, mise y el comando dot (requerido)"
+DESC="Homebrew, git, jq, fzf, ripgrep, fd, mise, comandos dot y cheat (requerido)"
 DEPS=""
 
 is_installed() {
   command -v brew >/dev/null 2>&1 && brewfile_satisfied "$REPO_DIR/brew/base.Brewfile" &&
-    is_linked "$REPO_DIR/bin/dot" "$HOME/.local/bin/dot"
+    is_linked "$REPO_DIR/bin/dot" "$HOME/.local/bin/dot" &&
+    is_linked "$REPO_DIR/bin/cheat" "$HOME/.local/bin/cheat"
 }
 
 install_homebrew() {
@@ -26,4 +27,6 @@ install() {
   brew_bundle "$REPO_DIR/brew/base.Brewfile"
   # Comando `dot` (~/.local/bin va en el PATH desde zsh/zshrc).
   link_file "$REPO_DIR/bin/dot" "$HOME/.local/bin/dot"
+  # Lista de atajos (alt+shift+a, Ctrl+A ?).
+  link_file "$REPO_DIR/bin/cheat" "$HOME/.local/bin/cheat"
 }

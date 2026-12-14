@@ -219,12 +219,27 @@ doctor_links() {
   fi
 }
 
+doctor_configs() {
+  local ghostty=/Applications/Ghostty.app/Contents/MacOS/ghostty errors
+  [[ -x "$ghostty" ]] || return 0
+  log "Configs"
+  # Ghostty también lee ~/Library/Application Support/com.mitchellh.ghostty/config*.
+  errors="$("$ghostty" +validate-config 2>&1 || true)"
+  if [[ -z "$errors" ]]; then
+    ok "Ghostty: config válida"
+  else
+    issue "Ghostty reporta errores en su config:"
+    printf '%s\n' "$errors" | sed 's/^/     /'
+  fi
+}
+
 cmd_doctor() {
   doctor_repo
   doctor_modules
   doctor_brew
   doctor_mise
   doctor_links
+  doctor_configs
   printf '\n'
   if [[ "$ISSUES" == 0 ]]; then
     log "Todo en orden"

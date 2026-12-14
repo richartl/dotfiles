@@ -1,0 +1,83 @@
+# Atajos que se olvidan. Formato: sección | atajo | descripción
+# Ver: alt+shift+a (ventana), Ctrl+A ? (tmux) o `cheat` en la terminal.
+# Agregar: `cheat add` (o `cheat edit`); se sube solo a GitHub para tus otras Macs.
+
+# ---------------------------------------------------------------- aerospace
+aerospace | alt+h/j/k/l              | mover el foco entre ventanas
+aerospace | alt+shift+h/j/k/l        | mover la ventana
+aerospace | alt+1..9                 | ir al workspace (1 3 4 5 izq · 2 6-9 der)
+aerospace | alt+shift+1..9           | mandar la ventana a un workspace (y de monitor)
+aerospace | alt+ctrl+h / alt+ctrl+l  | foco al monitor anterior / siguiente
+aerospace | alt+tab                  | workspace anterior (ida y vuelta)
+aerospace | alt+/                    | alternar lado a lado / arriba-abajo
+aerospace | alt+shift+space          | ventana flotante <-> mosaico
+aerospace | alt+f                    | pantalla completa
+aerospace | alt+shift+b              | repartir el espacio parejo
+aerospace | alt+r  luego h/j/k/l     | modo resize (b = balancear, Esc/Enter = salir)
+aerospace | alt+shift+c              | recargar aerospace.toml
+aerospace | alt+shift+a              | esta lista de atajos
+aerospace | alt+shift+n              | nota rápida
+
+# ---------------------------------------------------------------- tmux (prefijo Ctrl+A)
+tmux | Ctrl+A f              | abrir proyecto de ~/Developer (popup, ● = abierto)
+tmux | Ctrl+A Tab            | volver al proyecto (sesión) anterior
+tmux | Ctrl+A ?              | esta lista de atajos
+tmux | Ctrl+A s              | lista de sesiones y ventanas
+tmux | Ctrl+A c              | ventana nueva en la carpeta actual
+tmux | Ctrl+A H / Ctrl+A L   | ventana anterior / siguiente
+tmux | Ctrl+A 1..9           | ir a la ventana N
+tmux | Ctrl+A | / Ctrl+A -   | dividir lado a lado / arriba-abajo
+tmux | Ctrl+A h/j/k/l        | mover entre panes
+tmux | Ctrl+A flechas        | redimensionar pane (se puede repetir)
+tmux | Ctrl+A z              | zoom al pane (otra vez = volver)
+tmux | Ctrl+A Space          | rotar layouts automáticos
+tmux | Ctrl+A i              | template IDE: editor 75% + terminales
+tmux | Ctrl+A v              | template editor + 2 terminales laterales
+tmux | Ctrl+A o              | template ops / monitoreo
+tmux | Ctrl+A x / Ctrl+A &   | cerrar pane / ventana (pide confirmación)
+tmux | Ctrl+A [              | copy mode (v selecciona, Ctrl+V bloque, y copia)
+tmux | Ctrl+A r              | recargar tmux.conf
+tmux | Ctrl+A t              | reloj
+tmux | (Ctrl+A d)            | detach deshabilitado a propósito: cierra la terminal o `tmux detach`
+
+# ---------------------------------------------------------------- zsh
+zsh | Tab                | aceptar la sugerencia gris; si no hay, completar
+zsh | →                  | aceptar la sugerencia gris
+zsh | Ctrl+R             | buscar en el historial (fzf; Ctrl+R otra vez = ordenar)
+zsh | Ctrl+T             | buscar un archivo e insertarlo (fzf)
+zsh | Alt+C              | entrar a una carpeta (fzf)
+zsh | **<Tab>            | completar rutas con fzf (p. ej. nvim **<Tab>)
+zsh | Ctrl+F             | abrir proyecto en tmux
+zsh | z <parte>          | saltar a una carpeta visitada (zoxide)
+zsh | wd add <n> / wd <n>| marcar carpeta / saltar a ella
+zsh | gsync              | fetch + fast-forward de la rama actual
+zsh | ll / la            | listar con detalle / con ocultos
+zsh | g gs ga gc gp gco  | git, status, add, commit, push, checkout
+zsh | k kgp kgs kctx     | kubectl, pods, services, contexto actual
+zsh | tf / dc            | terraform / docker-compose
+
+# ---------------------------------------------------------------- nvim (LazyVim, líder = Espacio)
+nvim | Espacio (y esperar)  | menú de atajos (which-key)
+nvim | Espacio Espacio      | buscar archivo
+nvim | Espacio /            | buscar texto en el proyecto
+nvim | Espacio e            | explorador de archivos
+nvim | Espacio g g          | lazygit
+nvim | Espacio b d          | cerrar buffer
+nvim | Shift+H / Shift+L    | buffer anterior / siguiente
+nvim | g d / g r            | ir a definición / referencias
+nvim | K                    | documentación de lo que está bajo el cursor
+nvim | Espacio c a          | acciones de código (LSP)
+nvim | Espacio c f          | formatear archivo
+
+# ---------------------------------------------------------------- dotfiles
+dot | dot                  | menú de módulos
+dot | dot update           | pull + módulos + brew/mise/nvim
+dot | dot doctor           | qué se desalineó entre la Mac y el repo
+dot | dot edit             | abrir el repo en nvim
+dot | cheat add / edit     | agregar / editar atajos de esta lista
+dot | n "texto #tag"       | nota rápida (sin tag = inbox)
+dot | notas [tag]          | buscar y abrir notas
+
+# ---------------------------------------------------------------- barra (sketchybar)
+barra | clic en un número   | ir a ese workspace
+barra | mouse arriba        | aparece el menú de macOS

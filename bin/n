@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# n: nota rápida. Se guarda en iCloud Drive/Notas (se sincroniza entre tus Macs).
+#
+#   n "llamar al proveedor #taller"   guarda la nota en taller.md
+#   n "idea suelta"                   sin #tag va a inbox.md
+#   n                                 pide la nota (es lo que abre alt+shift+n)
+#
+# El primer #tag decide el archivo; los demás quedan en el texto para buscarlos.
+# Dentro de cada archivo las notas se agrupan por día (## 2026-12-14 (lunes)).
+# Para buscar y leer: notas.
+set -euo pipefail
+
+NOTES_DIR="${NOTES_DIR:-$HOME/Library/Mobile Documents/com~apple~CloudDocs/Notas}"
+
+ok()   { printf '\033[1;32m ✓\033[0m %s\n' "$*"; }
+die()  { printf '\033[1;31m ✗\033[0m %s\n' "$*" >&2; exit 1; }
+
+# Primer #tag del texto, en minúsculas y sin puntuación final ("#Taller," -> taller).
+first_tag() {
+  grep -oE '(^|[[:space:]])#[^[:space:]#]+' <<<"$1" | head -1 |
+    sed -E 's/^[[:space:]]*#//; s/[.,;:!?)]+$//' | tr '[:upper:]' '[:lower:]' | tr '/' '-' || true
+}
+
+# Si iCloud "optimizó" el archivo (solo queda .nombre.icloud), lo baja antes de escribir.
+ensure_local() {
+  local file="$1" placeholder
+  placeholder="$(dirname "$file")/.$(basename "$file").icloud"
+  [[ -e "$placeholder" && ! -e "$file" ]] || return 0
+  brctl download "$file" >/dev/null 2>&1 || true
+  local _
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    [[ -e "$file" ]] && return 0
+    sleep 0.5
+  done
+  die "iCloud no bajó $file a tiempo; intenta de nuevo"
+}
+
+save() {
+  local text="$1" tag file today heading
+  tag="$(first_tag "$text")"
+  [[ -n "$tag" ]] || tag="inbox"
+  mkdir -p "$NOTES_DIR"
+  file="$NOTES_DIR/$tag.md"
+  ensure_local "$file"
+
+  today="$(date +%Y-%m-%d)"
+  heading="## $today ($(LC_TIME=es_ES.UTF-8 date +%A))"
+  # Se revisa antes de escribir: título si el archivo es nuevo y encabezado del
+  # día solo si es la primera nota de hoy en este archivo.
+  local new_file=0 new_day=0
+  [[ -s "$file" ]] || new_file=1
+  grep -qxF "$heading" "$file" 2>/dev/null || new_day=1
+  {
+    [[ "$new_file" == 0 ]] || printf '# %s\n' "$tag"
+    [[ "$new_day" == 0 ]] || printf '\n%s\n\n' "$heading"
+    printf -- '- %s · %s\n' "$(date +%H:%M)" "$text"
+  } >> "$file"
+  ok "guardada en $tag.md"
+}
+
+main() {
+  local text="$*"
+  if [[ -z "$text" ]]; then
+    printf '\033[1;38;2;255;42;109m ☠ NOTA RÁPIDA\033[0m  \033[2m(#tag para organizarla · Enter guarda · vacío cancela)\033[0m\n'
+    read -r -e -p '❯ ' text || text=""
+    [[ -n "${text// /}" ]] || exit 0
+    save "$text"
+    sleep 0.6 # que se alcance a ver el ✓ antes de que se cierre la ventana
+  else
+    save "$text"
+  fi
+}
+
+main "$@"

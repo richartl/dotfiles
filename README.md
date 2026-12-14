@@ -68,11 +68,33 @@ sesión anterior. También: `tmux-sessionizer <carpeta>`. Para buscar en otras c
 (se oculta todo lo de adentro), una ruta por línea en `~/.config/dotfiles/projects-ignore`
 (local).
 
+### Atajos (`cheat`)
+
+`alt+shift+a` (ventana flotante), `Ctrl+A ?` (popup en tmux) o `cheat [texto]`: lista
+buscable de atajos de AeroSpace, tmux, zsh, nvim, `dot` y la barra. Vive en
+`cheat/atajos.txt` (`sección | atajo | descripción`). Para agregar: `cheat add`, que pregunta
+sección, atajo y descripción; o `cheat edit`. Los dos hacen commit y push solo de ese archivo,
+y tus otras Macs lo reciben con `dot update`.
+
+### Notas rápidas (`n`, `notas`)
+
+Módulo `notas`. Las notas viven en iCloud Drive/Notas, se sincronizan solas entre tus Macs
+y se pueden leer desde el iPhone en Archivos. No van al repo, que es público.
+
+- Tomar nota: `alt+shift+n` abre una ventanita; escribes, Enter guarda y se cierra. Desde la
+  terminal: `n "llamar al proveedor #taller"`.
+- Se organizan solas: el primer `#tag` decide el archivo (`taller.md`), sin tag van a
+  `inbox.md`, y dentro de cada archivo se agrupan por día (`## 2026-12-14 (lunes)`).
+- Buscar: `notas` (todas, la más nueva arriba; Enter abre en nvim en esa línea),
+  `notas taller` (un tema), `notas -l` (temas y cuántas notas), `notas -d` (Finder).
+
+(`alt+n` y `alt+?` no se usan porque en teclado ABC escriben la ñ y el ¿.)
+
 ### Módulos
 
 | Módulo | Qué instala | Depende de |
 |---|---|---|
-| `base` | Homebrew, git, curl, jq, fzf, ripgrep, fd, shellcheck, mise y el comando `dot` | — |
+| `base` | Homebrew, git, curl, jq, fzf, ripgrep, fd, shellcheck, mise y los comandos `dot` y `cheat` | — |
 | `shell` | plugins de zsh, starship, zoxide, eza, bat, wd y el bloque `devops-env` en `~/.zshrc` | base |
 | `terminal` | Ghostty, JetBrainsMono Nerd Font, tmux, `tmux-sessionizer` | base |
 | `git` | gh, lazygit, colores fanzine de git, perfil de trabajo en `~/Developer/redhat/` | base |
@@ -83,6 +105,7 @@ sesión anterior. También: `tmux-sessionizer <carpeta>`. Para buscar en otras c
 | `cli` | btop, htop, dust, duf, entr, hyperfine, tldr, watch, wget, rclone, tree, tailscale, ffmpeg, imagemagick | base |
 | `aerospace` | AeroSpace (tiling estilo i3) + bordes fanzine con JankyBorders | base |
 | `sketchybar` | barra superior fanzine: workspaces de AeroSpace, app activa, volumen, batería, fecha. Oculta el menú de macOS | aerospace, terminal |
+| `notas` | `n` y `notas`: notas rápidas en iCloud Drive/Notas, organizadas por `#tag` y día | base |
 | `apps` | Raycast, Karabiner-Elements | base |
 | `macos` | `defaults` para AeroSpace (Mission Control agrupado, Spaces compartidos entre pantallas, Dock oculto) y Finder | — |
 | `work` | gcloud, session-manager-plugin, sqlcl, openjdk, oc, cloud-sql-proxy (no entra en `--all`) | base |

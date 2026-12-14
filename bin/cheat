@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# cheat: lista de atajos (cheat/atajos.txt del repo de dotfiles), buscable con fzf.
+#
+#   cheat [texto]     ver la lista (filtrada si das texto); Esc o Enter cierra
+#   cheat add         agregar un atajo (te pregunta sección, atajo y descripción)
+#   cheat edit        editar la lista en nvim
+#
+# add/edit hacen commit y push solo de cheat/atajos.txt, para que tus otras Macs
+# lo reciban con `dot update`. Ventana: alt+shift+a; en tmux: Ctrl+A ?.
+set -euo pipefail
+
+self="${BASH_SOURCE[0]}"
+while [[ -L "$self" ]]; do
+  target="$(readlink "$self")"
+  [[ "$target" == /* ]] || target="$(dirname "$self")/$target"
+  self="$target"
+done
+REPO_DIR="$(cd "$(dirname "$self")/.." && pwd)"
+# shellcheck source=lib/common.sh
+source "$REPO_DIR/lib/common.sh"
+# Desde la ventana de AeroSpace el PATH es el mínimo de macOS: trae Homebrew (fzf).
+command -v fzf >/dev/null 2>&1 || load_brew_env || true
+
+FILE="$REPO_DIR/cheat/atajos.txt"
+REL="cheat/atajos.txt"
+
+# Colores fanzine (los mismos que tmux/fzf): sección en rosa, atajo en ácido.
+PINK=$'\033[1;38;2;255;42;109m'
+ACID=$'\033[1;38;2;247;230;0m'
+RESET=$'\033[0m'
+
+# "sección | atajo | descripción" -> columnas alineadas y coloreadas. El atajo puede
+# tener "|" (p. ej. Ctrl+A |): la sección va hasta el primer "|" y la descripción
+# desde el último.
+render() {
+  awk -v pink="$PINK" -v acid="$ACID" -v reset="$RESET" '
+    /^[[:space:]]*(#|$)/ { next }
+    {
+      first = index($0, "|")
+      if (!first) next
+      last = first
+      for (i = first + 1; i <= length($0); i++) if (substr($0, i, 1) == "|") last = i
+      if (last == first) next
+      sec  = substr($0, 1, first - 1)
+      keys = substr($0, first + 1, last - first - 1)
+      desc = substr($0, last + 1)
+      gsub(/^[ \t]+|[ \t]+$/, "", sec); gsub(/^[ \t]+|[ \t]+$/, "", keys); gsub(/^[ \t]+|[ \t]+$/, "", desc)
+      printf "%s%-10s%s %s%-24s%s %s\n", pink, sec, reset, acid, keys, reset, desc
+    }' "$FILE"
+}
+
+show() {
+  local query="${1:-}"
+  if ! command -v fzf >/dev/null 2>&1 || [[ ! -t 1 ]]; then
+    if [[ -n "$query" ]]; then
+      render | grep -i -- "$query" || true
+    else
+      render
+    fi
+    return 0
+  fi
+  render | fzf --ansi --reverse --height=100% --border=sharp --info=inline \
+    --no-sort --exact --query="$query" \
+    --prompt='  Atajo ❯ ' --pointer='▶' \
+    --header=' Escribe para filtrar (tmux, ventana, resize…) · Esc: cerrar · cheat add: agregar ' \
+    --color='bg:-1,bg+:#2a2a2a,fg:#efe9dc,hl:#ff2a6d:bold,hl+:#f7e600:bold' \
+    --color='prompt:#f7e600:bold,pointer:#ff2a6d:bold,info:#6b6b6b,header:#2de2e6,border:#efe9dc' \
+    >/dev/null || true
+}
+
+# Commit y push solo de la lista de atajos (no toca otros cambios del repo).
+sync() {
+  if git -C "$REPO_DIR" diff --quiet -- "$REL" && git -C "$REPO_DIR" diff --cached --quiet -- "$REL"; then
+    ok "sin cambios en los atajos"
+    return 0
+  fi
+  git -C "$REPO_DIR" commit --quiet -m "Atajos: $1" -- "$REL"
+  ok "commit: Atajos: $1"
+  if git -C "$REPO_DIR" push --quiet 2>/dev/null ||
+    { git -C "$REPO_DIR" pull --rebase --autostash --quiet && git -C "$REPO_DIR" push --quiet; }; then
+    ok "subido a GitHub (tus otras Macs lo reciben con dot update)"
+  else
+    warn "no pude hacer push; queda el commit local. Prueba: dot update"
+  fi
+}
+
+# Inserta la línea al final de su sección (o al final del archivo si es nueva).
+insert_line() {
+  local sec="$1" line="$2" tmp
+  tmp="$(mktemp)"
+  awk -v sec="$sec" -v line="$line" '
+    { lines[NR] = $0 }
+    {
+      s = $0; sub(/[ \t]*\|.*/, "", s); gsub(/^[ \t]+/, "", s)
+      if (index($0, "|") && s == sec) lastsec = NR
+    }
+    END {
+      for (i = 1; i <= NR; i++) {
+        print lines[i]
+        if (i == lastsec) print line
+      }
+      if (!lastsec) { print ""; print line }
+    }' "$FILE" > "$tmp"
+  cat "$tmp" > "$FILE"
+  rm -f "$tmp"
+}
+
+cmd_add() {
+  local sec keys desc sections
+  sections="$(awk -F'|' '/^[[:space:]]*(#|$)/ { next } { gsub(/^[ \t]+|[ \t]+$/, "", $1); print $1 }' "$FILE" | awk '!seen[$0]++')"
+  if command -v fzf >/dev/null 2>&1; then
+    sec="$(printf '%s\n' "$sections" | fzf --reverse --height=40% --print-query \
+      --prompt='Sección (elige o escribe una nueva) ❯ ' | tail -1 || true)"
+  else
+    printf 'Secciones: %s\nSección: ' "$(tr '\n' ' ' <<<"$sections")"
+    read -r sec
+  fi
+  [[ -n "$sec" ]] || die "Sin sección"
+  printf 'Atajo (p. ej. Ctrl+A f): '
+  read -r keys
+  printf 'Qué hace: '
+  read -r desc
+  [[ -n "$keys" && -n "$desc" ]] || die "Falta el atajo o la descripción"
+
+  insert_line "$sec" "$(printf '%s | %-20s | %s' "$sec" "$keys" "$desc")"
+  ok "agregado: $sec | $keys | $desc"
+  sync "$sec $keys"
+}
+
+cmd_edit() {
+  "${EDITOR:-nvim}" "$FILE"
+  sync "edición"
+}
+
+case "${1:-}" in
+  add)            cmd_add ;;
+  edit)           cmd_edit ;;
+  -h|--help|help) sed -n '2,9s/^# \{0,1\}//p' "$self" ;;
+  *)              show "${1:-}" ;;
+esac
