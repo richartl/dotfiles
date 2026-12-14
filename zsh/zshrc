@@ -194,6 +194,19 @@ if (( $+commands[dot] )); then
 fi
 
 # ============================================================
+# Ctrl-f: abrir un proyecto en tmux (tmux-sessionizer; en tmux es Ctrl+A f)
+# ============================================================
+if (( $+commands[tmux-sessionizer] )); then
+  _tmux_sessionizer_widget() {
+    zle -I
+    tmux-sessionizer </dev/tty
+    zle reset-prompt
+  }
+  zle -N _tmux_sessionizer_widget
+  bindkey '^F' _tmux_sessionizer_widget
+fi
+
+# ============================================================
 # WD - Warp Directories (clonado por bootstrap en ~/.local/wd)
 # ============================================================
 wd() {

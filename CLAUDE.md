@@ -10,6 +10,8 @@ opcionalmente, Linux. En una máquina nueva: clonar y correr `./bootstrap.sh`.
   cada módulo en su propio proceso con `lib/run-module.sh`. Debe funcionar con bash 3.2.
 - `bin/dot`: comando global (`~/.local/bin/dot`): `update`, `doctor`, `install`, `list`, `edit`.
   Los módulos de cada máquina se registran en `~/.config/dotfiles/modules` (local).
+- `bin/tmux-sessionizer`: abrir proyectos (repos de `~/Developer`) como sesiones de tmux.
+  Enlazado por el módulo terminal; `Ctrl+A f` en tmux y `Ctrl-f` en zsh.
 - `modules/<nombre>.sh`: un módulo = `DESC`, `DEPS`, `is_installed()` (rápido, sin red) e
   `install()` (idempotente). Para agregar uno, súmalo también a `MODULES` en `bootstrap.sh`.
 - `lib/common.sh`: helpers (`log`, `link_file`, `ensure_block`, `load_brew_env`, `is_linked`,

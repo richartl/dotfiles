@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# tmux-sessionizer: elige un proyecto (repo git) con fzf y abre o cambia a su
+# sesión de tmux, ya parado en esa carpeta.
+#
+#   tmux-sessionizer          menú con los repos de $PROJECT_ROOTS
+#   tmux-sessionizer <dir>    abre directo esa carpeta
+#
+# En tmux: prefijo + f (popup). En zsh: Ctrl-f. ● = ya tiene sesión abierta.
+# PROJECT_ROOTS: carpetas donde buscar, separadas por ":" (default ~/Developer).
+# Para ocultar carpetas: una ruta por línea en ~/.config/dotfiles/projects-ignore
+# (local; se oculta todo lo que esté debajo, p. ej. ~/Developer/viejo).
+set -euo pipefail
+
+ROOTS="${PROJECT_ROOTS:-$HOME/Developer}"
+IGNORE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/projects-ignore"
+
+# Rutas ignoradas, con ~ expandido y sin comentarios ni líneas vacías.
+ignored_paths() {
+  [[ -f "$IGNORE_FILE" ]] || return 0
+  sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e "s#^~#$HOME#" -e 's#/$##' "$IGNORE_FILE" | grep -v '^$' || true
+}
+
+# Carpetas que contienen un .git (repos y worktrees), hasta 4 niveles de hondo.
+list_projects() {
+  local root roots
+  IFS=: read -r -a roots <<<"$ROOTS"
+  for root in "${roots[@]}"; do
+    [[ -d "$root" ]] || continue
+    find "$root" -maxdepth 4 -name node_modules -prune -o -name .git -print 2>/dev/null
+  done | sed 's#/\.git$##' | sort -u | filter_ignored
+}
+
+# Quita los proyectos que están dentro de una ruta ignorada.
+filter_ignored() {
+  local ignored dir skip prefix
+  ignored="$(ignored_paths)"
+  while IFS= read -r dir; do
+    skip=0
+    while IFS= read -r prefix; do
+      [[ -n "$prefix" ]] || continue
+      case "$dir/" in "$prefix"/*) skip=1; break ;; esac
+    done <<<"$ignored"
+    [[ "$skip" == 1 ]] || printf '%s\n' "$dir"
+  done
+}
+
+# Ruta de trabajo de una sesión existente (vacío si no existe).
+session_path() {
+  tmux display-message -p -t "=$1:" '#{session_path}' 2>/dev/null || true
+}
+
+# Nombre de sesión: la carpeta (tmux no acepta "." ni ":"). Si ya hay otra
+# sesión con ese nombre en otra ruta (p. ej. personal/x y redhat/x), usa padre_carpeta.
+session_name() {
+  local dir="$1" name existing
+  name="$(basename "$dir" | tr '.:' '__')"
+  existing="$(session_path "$name")"
+  if [[ -n "$existing" && "$existing" != "$dir" ]]; then
+    name="$(basename "$(dirname "$dir")" | tr '.:' '__')_$name"
+  fi
+  printf '%s\n' "$name"
+}
+
+# Líneas para fzf: "marca<TAB>ruta corta<TAB>ruta completa".
+menu_lines() {
+  local open="" dir mark
+  if tmux list-sessions >/dev/null 2>&1; then
+    open="$(tmux list-sessions -F '#{session_path}' 2>/dev/null)"
+  fi
+  while IFS= read -r dir; do
+    mark=" "
+    grep -qxF "$dir" <<<"$open" && mark="●"
+    printf '%s\t%s\t%s\n' "$mark" "${dir/#$HOME/~}" "$dir"
+  done < <(list_projects)
+}
+
+pick() {
+  menu_lines | fzf \
+    --delimiter=$'\t' --with-nth=1,2 \
+    --reverse --height=100% --border=sharp --info=inline \
+    --prompt='  Proyecto ❯ ' --pointer='▶' \
+    --header=' ENTER: abrir/cambiar · ESC: salir · ● = sesión abierta ' \
+    --preview='git -C {3} -c color.ui=always log --oneline --decorate -8 2>/dev/null; echo; ls -1p {3} | head -40' \
+    --preview-window='right,50%,border-left' |
+    cut -f3
+}
+
+main() {
+  local dir name
+  if [[ $# -gt 0 ]]; then
+    dir="$(cd "$1" && pwd)"
+  else
+    dir="$(pick || true)"
+  fi
+  [[ -n "$dir" ]] || exit 0
+
+  name="$(session_name "$dir")"
+  if [[ -z "$(session_path "$name")" ]]; then
+    tmux new-session -d -s "$name" -c "$dir"
+  fi
+
+  if [[ -n "${TMUX:-}" ]]; then
+    tmux switch-client -t "=$name"
+  else
+    tmux attach-session -t "=$name"
+  fi
+}
+
+main "$@"

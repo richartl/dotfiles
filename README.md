@@ -58,13 +58,23 @@ cd "$(dot cd)"         # ir al repo
   `dot doctor` deje de avisar de algo instalado a propósito, agrega su nombre a
   `~/.config/dotfiles/ignore`, uno por línea.
 
+### Abrir proyectos (tmux-sessionizer)
+
+`Ctrl+A f` en tmux (popup) o `Ctrl-f` en zsh: fzf con los repos git de `~/Developer`, con
+vista previa de los últimos commits y archivos. Al elegir uno, abre su sesión de tmux en
+esa carpeta o cambia a ella si ya existe (● = sesión abierta). `Ctrl+A Tab` vuelve a la
+sesión anterior. También: `tmux-sessionizer <carpeta>`. Para buscar en otras carpetas:
+`export PROJECT_ROOTS="$HOME/Developer:$HOME/otra"` en `~/.zshrc`. Para ocultar carpetas
+(se oculta todo lo de adentro), una ruta por línea en `~/.config/dotfiles/projects-ignore`
+(local).
+
 ### Módulos
 
 | Módulo | Qué instala | Depende de |
 |---|---|---|
 | `base` | Homebrew, git, curl, jq, fzf, ripgrep, fd, shellcheck, mise y el comando `dot` | — |
 | `shell` | plugins de zsh, starship, zoxide, eza, bat, wd y el bloque `devops-env` en `~/.zshrc` | base |
-| `terminal` | Ghostty, JetBrainsMono Nerd Font, tmux | base |
+| `terminal` | Ghostty, JetBrainsMono Nerd Font, tmux, `tmux-sessionizer` | base |
 | `git` | gh, lazygit, colores fanzine de git, perfil de trabajo en `~/Developer/redhat/` | base |
 | `ssh` | CLI de 1Password; config SSH genérica; baja hosts (`ssh-hosts`) y llaves públicas de 1Password | base |
 | `nvim` | Neovim (LazyVim), lua-language-server, stylua; restaura plugins de `lazy-lock.json` | base, git |
