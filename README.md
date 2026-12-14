@@ -69,8 +69,8 @@ cd "$(dot cd)"         # ir al repo
 | `ssh` | CLI de 1Password; config SSH genérica; baja hosts (`ssh-hosts`) y llaves públicas de 1Password | base |
 | `nvim` | Neovim (LazyVim), lua-language-server, stylua; restaura plugins de `lazy-lock.json` | base, git |
 | `devops` | mise (`mise/config.toml`) + psql, yq, httpie | base |
-| `containers` | docker CLI, docker-compose, colima | base |
-| `cli` | btop, htop, dust, duf, entr, hyperfine, tldr, watch, wget, rclone, ffmpeg, imagemagick | base |
+| `containers` | docker CLI, docker-compose, colima, sbx (Docker Sandboxes) | base |
+| `cli` | btop, htop, dust, duf, entr, hyperfine, tldr, watch, wget, rclone, tree, tailscale, ffmpeg, imagemagick | base |
 | `aerospace` | AeroSpace (tiling estilo i3) + bordes fanzine con JankyBorders | base |
 | `sketchybar` | barra superior fanzine: workspaces de AeroSpace, app activa, volumen, batería, fecha. Oculta el menú de macOS | aerospace, terminal |
 | `apps` | Raycast, Karabiner-Elements | base |
@@ -180,6 +180,7 @@ es propio de una máquina va ahí, fuera del bloque `devops-env`.
 | node | mise | lts | respeta `.nvmrc` / `.node-version` |
 | ansible | mise (`pipx:ansible-core`) | latest | incluye las colecciones `ansible` y `boto3` |
 | uv | mise | latest | backend para herramientas de Python |
+| python | mise | 3.13 | python global (reemplaza a python@3.13 de brew) |
 | Utilidades y apps | `brew/<módulo>.Brewfile` | — | ver la tabla de módulos |
 
 ## Agregar una herramienta

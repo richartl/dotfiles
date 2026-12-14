@@ -16,6 +16,9 @@ uv = "latest"
 # ansible-core + colecciones de ansible + boto3 en el mismo entorno aislado.
 "pipx:ansible-core" = { version = "latest", uvx_args = "--with ansible --with boto3" }
 
+# Python global (reemplaza a python@3.13 de brew). Fijo en 3.13 a propósito.
+python = "3.13"
+
 [settings]
 # Instalar herramientas pipx con uv (no requiere pipx).
 pipx.uvx = true

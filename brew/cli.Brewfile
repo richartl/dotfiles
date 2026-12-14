@@ -9,5 +9,7 @@ brew "tldr"
 brew "watch"
 brew "wget"
 brew "rclone"
+brew "tree"
+brew "tailscale" # VPN; el servicio corre como root: sudo brew services start tailscale
 brew "ffmpeg"
 brew "imagemagick"
