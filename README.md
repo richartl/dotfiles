@@ -85,10 +85,15 @@ y se pueden leer desde el iPhone en Archivos. No van al repo, que es público.
   terminal: `n "llamar al proveedor #taller"`.
 - Se organizan solas: el primer `#tag` decide el archivo (`taller.md`), sin tag van a
   `inbox.md`, y dentro de cada archivo se agrupan por día (`## 2026-12-14 (lunes)`).
-- Buscar: `notas` (todas, la más nueva arriba; Enter abre en nvim en esa línea),
+- Buscar: `alt+shift+s` abre `notas` en una ventanita: todas las notas, la más nueva arriba;
+  escribe para filtrar y Enter abre en nvim en esa línea. En la terminal: `notas`,
   `notas taller` (un tema), `notas -l` (temas y cuántas notas), `notas -d` (Finder).
 
-(`alt+n` y `alt+?` no se usan porque en teclado ABC escriben la ñ y el ¿.)
+Las ventanitas las abre `ventanita <título> <columnas> <filas> <comando>` (módulo aerospace):
+Ghostty sin barra de título, centrada en el monitor donde estás. Si ya hay una abierta la enfoca,
+y si AeroSpace la detectó antes de que Ghostty le pusiera el título y la mandó al workspace 2, la
+flota y la trae al workspace actual. (`alt+n` y `alt+?` no
+se usan porque en teclado ABC escriben la ñ y el ¿.)
 
 ### Módulos
 
@@ -103,7 +108,7 @@ y se pueden leer desde el iPhone en Archivos. No van al repo, que es público.
 | `devops` | mise (`mise/config.toml`) + psql, yq, httpie | base |
 | `containers` | docker CLI, docker-compose, colima, sbx (Docker Sandboxes) | base |
 | `cli` | btop, htop, dust, duf, entr, hyperfine, tldr, watch, wget, rclone, tree, tailscale, ffmpeg, imagemagick | base |
-| `aerospace` | AeroSpace (tiling estilo i3) + bordes fanzine con JankyBorders | base |
+| `aerospace` | AeroSpace (tiling estilo i3) + bordes fanzine con JankyBorders + `ventanita` (ventanitas de `alt+shift+a`, `alt+shift+n` y `alt+shift+s`) | base |
 | `sketchybar` | barra superior fanzine: workspaces de AeroSpace, app activa, volumen, batería, fecha. Oculta el menú de macOS | aerospace, terminal |
 | `notas` | `n` y `notas`: notas rápidas en iCloud Drive/Notas, organizadas por `#tag` y día | base |
 | `apps` | Raycast, Karabiner-Elements | base |

@@ -99,11 +99,13 @@ outer.right = 0
 # ("… - Google Chrome - <perfil>"). Ventanas sin perfil en el título (p. ej. si
 # solo hay un perfil) se abren donde estés.
 
-# Ventanitas de atajos y notas (Ghostty con título fijo): flotan donde estés.
-# Van ANTES de la regla de Ghostty: AeroSpace aplica solo la primera que coincide.
+# Ventanitas de atajos y notas (Ghostty con título fijo, abiertas por bin/ventanita):
+# flotan donde estés. Van ANTES de la regla de Ghostty: AeroSpace aplica solo la
+# primera que coincide. Si el título aún no está puesto al detectarla, esta regla no
+# aplica y la ventana cae en el workspace 2; bin/ventanita la arregla por window-id.
 [[on-window-detected]]
 if.app-id = 'com.mitchellh.ghostty'
-if.window-title-regex-substring = '^(Atajos|Nota rápida)$'
+if.window-title-regex-substring = '^(Atajos|Nota rápida|Notas)$'
 run = 'layout floating'
 
 [[on-window-detected]]
@@ -357,13 +359,17 @@ alt-r = 'mode resize'
 # ATAJOS Y NOTAS
 # ============================================
 
-# alt+shift+a: lista de atajos (cheat) en una ventana flotante.
+# Ventanas flotantes centradas con bin/ventanita: título, columnas, filas, comando.
 # (alt+n y alt+? no: en teclado ABC escriben la ñ y el ¿)
-# zsh -ic carga el PATH y los colores de fzf de zsh/zshrc.
-alt-shift-a = 'exec-and-forget open -na Ghostty --args --title=Atajos --window-width=100 --window-height=32 --quit-after-last-window-closed=true --command="/bin/zsh -ic cheat"'
+
+# alt+shift+a: lista de atajos (cheat).
+alt-shift-a = 'exec-and-forget "$HOME/.local/bin/ventanita" Atajos 100 32 cheat'
 
 # alt+shift+n: nota rápida (n). Escribe, Enter guarda (#tag la organiza), se cierra.
-alt-shift-n = 'exec-and-forget open -na Ghostty --args --title="Nota rápida" --window-width=90 --window-height=6 --quit-after-last-window-closed=true --command="/bin/zsh -ic n"'
+alt-shift-n = 'exec-and-forget "$HOME/.local/bin/ventanita" "Nota rápida" 90 5 n'
+
+# alt+shift+s: buscar en las notas (notas): escribe para filtrar, Enter abre en nvim.
+alt-shift-s = 'exec-and-forget "$HOME/.local/bin/ventanita" Notas 110 34 notas'
 
 
 # ============================================

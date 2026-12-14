@@ -6,7 +6,8 @@ is_installed() {
   brewfile_satisfied "$REPO_DIR/brew/aerospace.Brewfile" &&
     brew list --formula borders >/dev/null 2>&1 &&
     is_linked "$REPO_DIR/aerospace/aerospace.toml" "$HOME/.config/aerospace/aerospace.toml" &&
-    is_linked "$REPO_DIR/borders/bordersrc" "$HOME/.config/borders/bordersrc"
+    is_linked "$REPO_DIR/borders/bordersrc" "$HOME/.config/borders/bordersrc" &&
+    is_linked "$REPO_DIR/bin/ventanita" "$HOME/.local/bin/ventanita"
 }
 
 # Bordes fanzine (JankyBorders). Compila desde código: si falla (p. ej. Xcode
@@ -42,6 +43,8 @@ install() {
 
   link_file "$REPO_DIR/aerospace/aerospace.toml" "$HOME/.config/aerospace/aerospace.toml"
   link_file "$REPO_DIR/borders/bordersrc"        "$HOME/.config/borders/bordersrc"
+  # Ventanas flotantes de alt+shift+a y alt+shift+n (~/.local/bin va en el PATH).
+  link_file "$REPO_DIR/bin/ventanita"            "$HOME/.local/bin/ventanita"
 
   setup_borders || warn "borders no quedó instalado; AeroSpace funciona igual sin bordes"
 

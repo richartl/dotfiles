@@ -15,6 +15,9 @@ opcionalmente, Linux. En una máquina nueva: clonar y correr `./bootstrap.sh`.
 - `cheat/atajos.txt` + `bin/cheat`: lista de atajos (`alt+shift+a`, `Ctrl+A ?`). Al agregar o
   cambiar un atajo en cualquier config, actualizar también esta lista.
 - `bin/n` + `bin/notas` (módulo notas): notas rápidas en iCloud Drive/Notas (nunca en el repo).
+- `bin/ventanita`: ventana flotante de Ghostty, centrada en el monitor actual, con un comando
+  (`alt+shift+a` cheat, `alt+shift+n` n, `alt+shift+s` notas); la flota por window-id. Módulo
+  aerospace. Si cambias la fuente de Ghostty, revisa ahí las medidas por celda.
 - `modules/<nombre>.sh`: un módulo = `DESC`, `DEPS`, `is_installed()` (rápido, sin red) e
   `install()` (idempotente). Para agregar uno, súmalo también a `MODULES` en `bootstrap.sh`.
 - `lib/common.sh`: helpers (`log`, `link_file`, `ensure_block`, `load_brew_env`, `is_linked`,

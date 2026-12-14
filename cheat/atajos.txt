@@ -17,6 +17,7 @@ aerospace | alt+r  luego h/j/k/l     | modo resize (b = balancear, Esc/Enter = s
 aerospace | alt+shift+c              | recargar aerospace.toml
 aerospace | alt+shift+a              | esta lista de atajos
 aerospace | alt+shift+n              | nota rápida
+aerospace | alt+shift+s              | buscar en las notas (filtra, Enter abre)
 
 # ---------------------------------------------------------------- tmux (prefijo Ctrl+A)
 tmux | Ctrl+A f              | abrir proyecto de ~/Developer (popup, ● = abierto)

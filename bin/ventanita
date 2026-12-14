@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# ventanita: abre una ventana flotante de Ghostty, centrada en el monitor donde estés,
+# con un comando adentro. La usan alt+shift+a (cheat), alt+shift+n (n) y
+# alt+shift+s (notas) en aerospace.toml.
+#
+#   ventanita <título> <columnas> <filas> <comando>
+#   ventanita Atajos 100 32 cheat
+#
+# Si ya hay una ventana con ese título solo la enfoca. La regla on-window-detected
+# por título casi siempre la flota sola, pero a veces AeroSpace detecta la ventana
+# antes de que Ghostty le ponga el título y la manda al workspace 2 en mosaico;
+# aquí se busca por título y se arregla por window-id, pase lo que pase.
+set -euo pipefail
+
+[[ $# -ge 4 ]] || { sed -n '6,7s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+title="$1" cols="$2" rows="$3"
+shift 3
+cmd="$*"
+
+# Bajo AeroSpace el PATH es el mínimo de macOS; aerospace vive en Homebrew.
+for d in /opt/homebrew/bin /usr/local/bin; do
+  [[ -d "$d" ]] && PATH="$d:$PATH"
+done
+export PATH
+
+# Estilo: sin barra de título, más aire, fondo con blur. Fuente 15 como ghostty/config.
+STYLE=(--font-size=15 --window-padding-x=18 --window-padding-y=14 --window-padding-balance=true
+  --macos-titlebar-style=hidden --background-opacity=0.92 --background-blur=true)
+# Tamaño en puntos con ese estilo (medido): 9 px por columna + 44, 20 px por fila + 40.
+# Si cambia la fuente queda unos píxeles fuera del centro, nada más.
+win_w=$((cols * 9 + 44))
+win_h=$((rows * 20 + 40))
+
+# "id|workspace|layout" de la ventana de Ghostty con ese título (vacío si no hay).
+find_window() {
+  aerospace list-windows --all \
+    --format '%{window-id}|%{app-bundle-id}|%{workspace}|%{window-layout}|%{window-title}' 2>/dev/null |
+    awk -F'|' -v t="$title" '$2 == "com.mitchellh.ghostty" && $5 == t { print $1 "|" $3 "|" $4; exit }'
+}
+
+# "ancho alto" del área visible del monitor enfocado (índice en NSScreen.screens).
+screen_size() {
+  local idx
+  idx="$(aerospace list-monitors --focused --format '%{monitor-appkit-nsscreen-screens-id}' 2>/dev/null || echo 1)"
+  osascript -l JavaScript -e 'ObjC.import("AppKit");
+    var s = $.NSScreen.screens, i = parseInt("'"$idx"'") - 1;
+    if (!(i >= 0 && i < s.count)) i = 0;
+    var f = s.objectAtIndex(i).visibleFrame; Math.round(f.size.width) + " " + Math.round(f.size.height)' 2>/dev/null
+}
+
+ws="$(aerospace list-workspaces --focused 2>/dev/null || true)"
+
+existing="$(find_window)"
+if [[ -n "$existing" ]]; then
+  aerospace focus --window-id "${existing%%|*}"
+  exit 0
+fi
+
+# Ghostty coloca la ventana relativa a la esquina superior izquierda del monitor
+# donde la abre (el del foco). Sin tamaño de pantalla, que la ponga macOS.
+# (${pos[@]+...}: un arreglo vacío con set -u truena en el bash 3.2 de macOS.)
+pos=()
+read -r sw sh <<<"$(screen_size || true)"
+if [[ -n "${sw:-}" && -n "${sh:-}" ]]; then
+  x=$(((sw - win_w) / 2)); y=$(((sh - win_h) / 2))
+  ((x < 0)) && x=0
+  ((y < 0)) && y=0
+  pos=(--window-position-x="$x" --window-position-y="$y")
+fi
+
+# zsh -ic carga el PATH y los colores de fzf de zsh/zshrc. clear quita el "Last login";
+# si el comando falla, 2 s para alcanzar a leer el error antes de que cierre.
+open -na Ghostty --args --title="$title" --window-width="$cols" --window-height="$rows" \
+  "${STYLE[@]}" ${pos[@]+"${pos[@]}"} --quit-after-last-window-closed=true \
+  --command="/bin/zsh -ic 'clear; $cmd || sleep 2'"
+
+# Sin AeroSpace (no corre o no está) no hay nada que acomodar.
+[[ -n "$ws" ]] || exit 0
+
+win=""
+for _ in $(seq 1 40); do
+  sleep 0.1
+  win="$(find_window)"
+  [[ -n "$win" ]] && break
+done
+[[ -n "$win" ]] || exit 0
+
+IFS='|' read -r id win_ws layout <<<"$win"
+[[ "$layout" == floating ]] || aerospace layout floating --window-id "$id"
+[[ "$win_ws" == "$ws" ]] || aerospace move-node-to-workspace --window-id "$id" "$ws"
+aerospace focus --window-id "$id"
