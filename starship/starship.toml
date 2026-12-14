@@ -9,7 +9,7 @@
 
 # Minimalista: carpeta, y solo dentro de un repo la rama y su estado. Nada de
 # contextos de k8s/aws/docker ni versiones de lenguajes.
-format = "$directory$git_branch$git_status$cmd_duration$line_break$character"
+format = "$directory$git_branch$git_status$line_break$character"
 
 [directory]
 style = "bg:#f7e600 fg:#0b0b0b bold"
@@ -27,11 +27,6 @@ format = "[ $symbol$branch ]($style) "
 [git_status]
 style = "bg:#e10600 fg:#efe9dc bold"
 format = "([ $all_status$ahead_behind ]($style) )"
-
-[cmd_duration]
-min_time = 1000
-style = "fg:#f7e600 bold"
-format = "[TOOK $duration]($style) "
 
 [character]
 success_symbol = "[☠ ❯](bold #ff2a6d)"
