@@ -12,6 +12,12 @@ auto-reload-config = true
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
 
+# Avisa a SketchyBar al cambiar de workspace (plugins/aerospace.sh pinta la barra).
+# Bajo launchd el PATH no trae Homebrew, por eso se agregan sus dos rutas.
+exec-on-workspace-change = ['/bin/bash', '-c',
+    'PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE="$AEROSPACE_FOCUSED_WORKSPACE"'
+]
+
 # Layout por defecto
 default-root-container-layout = 'tiles'
 default-root-container-orientation = 'auto'
@@ -63,15 +69,69 @@ persistent-workspaces = [
 # GAPS
 # ============================================
 
+# Sin espacio entre ventanas ni en los bordes (como i3): las ventanas ocupan
+# toda la pantalla. Solo se dejan arriba los 30px de la barra de SketchyBar.
+
 [gaps]
 
-inner.horizontal = 8
-inner.vertical = 8
+inner.horizontal = 0
+inner.vertical = 0
 
-outer.left = 8
-outer.bottom = 8
-outer.top = 8
-outer.right = 8
+outer.left = 0
+outer.bottom = 0
+outer.top = 30
+outer.right = 0
+
+
+# ============================================
+# VENTANAS FLOTANTES
+# ============================================
+
+# Los diálogos (guardar, abrir, alertas) ya flotan solos. Estas reglas agregan
+# apps y ventanas auxiliares que se ven mejor flotando que en mosaico.
+# Para saber el id de una app: aerospace list-apps
+
+[[on-window-detected]]
+if.app-id = 'com.apple.finder'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.systempreferences'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.calculator'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.ActivityMonitor'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.archiveutility'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.Preview'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.1password.1password'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'org.pqrs.Karabiner-Elements.Settings'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.raycast.macos'
+run = 'layout floating'
+
+# Ventanas de ajustes de cualquier app (título exacto, así no atrapa pestañas
+# de Chrome que se llamen "Configuración - Google Chrome").
+[[on-window-detected]]
+if.window-title-regex-substring = '^(Settings|Preferences|Ajustes|Preferencias|Configuración)$'
+run = 'layout floating'
 
 
 # ============================================

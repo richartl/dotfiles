@@ -43,8 +43,9 @@ ya está instalado (para eso, `brew upgrade` y `mise upgrade`).
 | `containers` | docker CLI, docker-compose, colima | base |
 | `cli` | btop, htop, dust, duf, entr, hyperfine, tldr, watch, wget, rclone, ffmpeg, imagemagick | base |
 | `aerospace` | AeroSpace (tiling estilo i3) + bordes fanzine con JankyBorders | base |
+| `sketchybar` | barra superior fanzine: workspaces de AeroSpace, app activa, volumen, batería, fecha. Oculta el menú de macOS | aerospace, terminal |
 | `apps` | Raycast, Karabiner-Elements | base |
-| `macos` | `defaults` para AeroSpace (Mission Control agrupado, Spaces compartidos entre pantallas) y Finder | — |
+| `macos` | `defaults` para AeroSpace (Mission Control agrupado, Spaces compartidos entre pantallas, Dock oculto) y Finder | — |
 | `work` | gcloud, session-manager-plugin, sqlcl, openjdk, oc, cloud-sql-proxy (no entra en `--all`) | base |
 
 Cada módulo es `modules/<nombre>.sh` (con `DESC`, `DEPS`, `is_installed` e `install`) y sus
@@ -59,8 +60,24 @@ enlazarlo.
 Atajos (estilo i3, con `alt`): `hjkl` foco, `shift+hjkl` mover, `1-9` workspace,
 `shift+1-9` mandar ventana, `ctrl+h/l` otro monitor, `/` orientación, `f` fullscreen,
 `shift+space` flotante, `r` modo resize, `tab` workspace anterior, `shift+c` recargar.
+Sin gaps: las ventanas ocupan toda la pantalla (menos la barra). Flotan solas Finder, Ajustes
+del Sistema, Calculadora, Monitor de Actividad, Vista Previa, 1Password, Raycast, Karabiner y
+cualquier ventana titulada "Ajustes"/"Settings"/"Preferencias" (reglas `on-window-detected`).
+Los diálogos flotan siempre. `alt+shift+space` alterna flotante/mosaico a mano.
 Los workspaces 1–4 van al DELL P2722H y 5–9 al DELL S2725H. Si esos monitores no están, todo
 cae en la pantalla principal.
+
+### SketchyBar
+
+Barra de 30px arriba, en cada monitor, en lugar del menú de macOS (que aparece al llevar el
+mouse arriba). Mide lo mismo que el menú para que este la tape completa al aparecer. A la izquierda van los workspaces del monitor en que está cada uno, según la
+asignación de AeroSpace:
+rosa = con foco, borde ácido = visible en el otro monitor, papel = con ventanas, gris = vacío.
+Clic en un número para ir a ese workspace. A la derecha van volumen, batería (se oculta si no
+hay) y fecha.
+
+AeroSpace avisa a la barra con `exec-on-workspace-change` y deja 30px arriba (`outer.top`) para
+que las ventanas no queden debajo. Si cambias algo en `sketchybar/`, corre `sketchybar --reload`.
 
 La primera vez, macOS pide permiso de Accesibilidad para AeroSpace. `spans-displays` (módulo
 `macos`) aplica después de cerrar sesión. `borders` compila desde código y necesita Xcode o
@@ -80,6 +97,7 @@ las Command Line Tools al día. Si falla, AeroSpace funciona igual, sin bordes.
 | `git/fanzine.gitconfig` | incluido desde `~/.gitconfig` | solo colores; tu identidad queda local |
 | `lazygit/` | `~/.config/lazygit` | `zsh/zshrc` exporta `LG_CONFIG_FILE` |
 | `aerospace/aerospace.toml` | `~/.config/aerospace/aerospace.toml` | tiling estilo i3 |
+| `sketchybar/` | `~/.config/sketchybar` | `sketchybarrc` + `plugins/`; colores en `colors.sh` |
 | `borders/bordersrc` | `~/.config/borders/bordersrc` | borde rosa en la ventana con foco; `brew services` |
 
 Todo usa la misma paleta "fanzine" (tinta `#0b0b0b`, papel `#efe9dc`, rosa `#ff2a6d`,

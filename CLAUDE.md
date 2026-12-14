@@ -30,12 +30,14 @@ opcionalmente, Linux. En una máquina nueva: clonar y correr `./bootstrap.sh`.
     reescribir `config.yml` al migrar opciones de una versión a otra, así que revisa su diff)
   - `aerospace/aerospace.toml` → `~/.config/aerospace/aerospace.toml` (tiling estilo i3)
   - `borders/bordersrc` → `~/.config/borders/bordersrc` (JankyBorders, corre con `brew services`)
+  - `sketchybar/` → `~/.config/sketchybar` (barra con workspaces de AeroSpace; colores en
+    `sketchybar/colors.sh`; corre con `brew services`)
 - `git/fanzine.gitconfig`: solo colores de git. Bootstrap lo agrega a `~/.gitconfig` con
   `include.path`. Nunca versionar `~/.gitconfig` completo, porque contiene nombre, correo y
   configuración de cada máquina.
 - Estilo visual "fanzine": tmux, nvim (`nvim/colors/fanzine.lua`), ghostty, starship, fzf
-  (en `zsh/zshrc`), bat, eza, git, lazygit y borders comparten una misma paleta. Al cambiar
-  un color o agregar una herramienta con colores, mantenerla en esa paleta.
+  (en `zsh/zshrc`), bat, eza, git, lazygit, borders y sketchybar comparten una misma paleta.
+  Al cambiar un color o agregar una herramienta con colores, mantenerla en esa paleta.
 - `docker/`: imagen "toolbox" opcional y wrapper `devops-run` (secundario: CI o máquinas ajenas).
 - `legacy/`: dotfiles viejos de Linux/i3. No se usan en el bootstrap.
 

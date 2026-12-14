@@ -6,6 +6,9 @@ DEPS=""
 MACOS_DEFAULTS=(
   # Mission Control agrupa ventanas por app: recomendado por AeroSpace.
   "com.apple.dock|expose-group-apps|bool|1"
+  # Dock oculto: con tiling las ventanas usan toda la pantalla; aparece abajo al
+  # llevar el mouse.
+  "com.apple.dock|autohide|bool|1"
   # "Las pantallas tienen Spaces separados" APAGADO: recomendado por AeroSpace
   # con varios monitores. Requiere cerrar sesión para aplicar.
   "com.apple.spaces|spans-displays|bool|1"
@@ -42,6 +45,11 @@ install() {
       [[ "$type" == bool ]] && { [[ "$value" == 1 ]] && arg=true || arg=false; }
       defaults write "$domain" "$key" "-$type" "$arg"
       ok "$domain $key = $arg"
+      # Reiniciar el Dock no siempre aplica autohide; System Events sí.
+      if [[ "$domain $key" == "com.apple.dock autohide" ]]; then
+        osascript -e "tell application \"System Events\" to set autohide of dock preferences to $arg" >/dev/null ||
+          warn "Activa 'Ocultar el Dock automáticamente' en Ajustes > Escritorio y Dock"
+      fi
       case "$domain" in
         com.apple.dock)   [[ "$restart" == *Dock* ]]   || restart="$restart Dock" ;;
         com.apple.finder) [[ "$restart" == *Finder* ]] || restart="$restart Finder" ;;
