@@ -67,6 +67,15 @@ choose_modules() {
   return 0
 }
 
+# Módulos instalados en esta máquina (local): `dot update` los vuelve a correr.
+STATE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/modules"
+
+record_module() {
+  mkdir -p "$(dirname "$STATE_FILE")"
+  touch "$STATE_FILE"
+  grep -qxF "$1" "$STATE_FILE" || printf '%s\n' "$1" >> "$STATE_FILE"
+}
+
 # Agrega el módulo y sus dependencias (antes que él) a ORDER, sin repetir.
 ORDER=""
 resolve() {
@@ -91,6 +100,7 @@ install_modules() {
     printf '\n'
     log "[$m] $(module desc "$m")"
     module install "$m" || die "Falló el módulo $m (puedes corregir y volver a correr)"
+    record_module "$m"
     # Si base acaba de instalar Homebrew, los siguientes módulos ya lo ven.
     command -v brew >/dev/null 2>&1 || load_brew_env || true
   done

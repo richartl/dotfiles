@@ -30,11 +30,39 @@ para escoger qué más instalar (TAB marca, ENTER instala). Sin fzf cae a un men
 Puedes correrlo las veces que quieras: solo instala o enlaza lo que falte. No actualiza lo que
 ya está instalado (para eso, `brew upgrade` y `mise upgrade`).
 
+### Comando `dot`
+
+El módulo `base` enlaza `bin/dot` a `~/.local/bin/dot`, así que funciona desde cualquier carpeta
+(con autocompletado de subcomandos y módulos en zsh):
+
+```sh
+dot                    # menú de módulos
+dot install nvim       # instalar módulos
+dot list               # estado de los módulos
+dot update             # pull del repo + reinstala los módulos de esta máquina + brew/mise/nvim
+dot doctor             # qué se desalineó entre esta máquina y el repo
+dot edit               # abrir el repo en $EDITOR
+cd "$(dot cd)"         # ir al repo
+```
+
+- `dot update` no hace pull si el repo tiene cambios sin commit. Los plugins de nvim quedan
+  en las versiones de `lazy-lock.json` (restore, no sync).
+- `dot doctor` revisa:
+  - cambios sin commit o sin push
+  - módulos incompletos
+  - paquetes de brew que no están en ningún Brewfile
+  - herramientas duplicadas entre brew y mise
+  - versiones de mise que faltan
+  - symlinks rotos
+- Qué módulos tiene cada máquina se guarda en `~/.config/dotfiles/modules` (local). Para que
+  `dot doctor` deje de avisar de algo instalado a propósito, agrega su nombre a
+  `~/.config/dotfiles/ignore`, uno por línea.
+
 ### Módulos
 
 | Módulo | Qué instala | Depende de |
 |---|---|---|
-| `base` | Homebrew, git, curl, jq, fzf, ripgrep, fd, shellcheck, mise | — |
+| `base` | Homebrew, git, curl, jq, fzf, ripgrep, fd, shellcheck, mise y el comando `dot` | — |
 | `shell` | plugins de zsh, starship, zoxide, eza, bat, wd y el bloque `devops-env` en `~/.zshrc` | base |
 | `terminal` | Ghostty, JetBrainsMono Nerd Font, tmux | base |
 | `git` | gh, lazygit, colores fanzine de git, perfil de trabajo en `~/Developer/redhat/` | base |

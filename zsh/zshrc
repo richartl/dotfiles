@@ -167,6 +167,33 @@ export PATH="$HOME/.local/bin:$PATH"
 [[ -f "$HOME/.google-cloud-sdk/completion.zsh.inc" ]] && source "$HOME/.google-cloud-sdk/completion.zsh.inc"
 
 # ============================================================
+# dot (comando del repo de dotfiles): autocompletado de subcomandos y módulos
+# ============================================================
+if (( $+commands[dot] )); then
+  _dot() {
+    local repo
+    repo="$(dot cd 2>/dev/null)"
+    local -a subcmds mods
+    subcmds=(
+      'install:instalar módulos'
+      'list:módulos y su estado'
+      'update:pull + módulos + brew/mise/nvim'
+      'doctor:qué se desalineó'
+      'edit:abrir el repo en el editor'
+      'cd:ruta del repo'
+      'help:ayuda'
+    )
+    if (( CURRENT == 2 )); then
+      _describe 'comando' subcmds
+    elif [[ "$words[2]" == install ]]; then
+      mods=("$repo"/modules/*.sh(N:t:r))
+      _values -w 'módulo' $mods
+    fi
+  }
+  compdef _dot dot
+fi
+
+# ============================================================
 # WD - Warp Directories (clonado por bootstrap en ~/.local/wd)
 # ============================================================
 wd() {

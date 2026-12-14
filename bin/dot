@@ -1,0 +1,248 @@
+#!/usr/bin/env bash
+# dot: atajo global para el repo de dotfiles. Enlazado a ~/.local/bin/dot (módulo base).
+#
+#   dot                      menú de módulos (igual que ./bootstrap.sh)
+#   dot install <módulo>...  instala módulos
+#   dot list                 módulos y si ya están instalados
+#   dot update               pull del repo + módulos de esta máquina + brew/mise/nvim
+#   dot doctor               qué se desalineó entre esta máquina y el repo
+#   dot edit                 abre el repo en $EDITOR
+#   dot cd                   imprime la ruta del repo (cd "$(dot cd)")
+#
+# Compatible con el bash 3.2 de macOS.
+set -euo pipefail
+
+# Ruta real del repo aunque dot se llame por el symlink de ~/.local/bin.
+self="${BASH_SOURCE[0]}"
+while [[ -L "$self" ]]; do
+  target="$(readlink "$self")"
+  [[ "$target" == /* ]] || target="$(dirname "$self")/$target"
+  self="$target"
+done
+REPO_DIR="$(cd "$(dirname "$self")/.." && pwd)"
+export REPO_DIR
+# shellcheck source=lib/common.sh
+source "$REPO_DIR/lib/common.sh"
+command -v brew >/dev/null 2>&1 || load_brew_env || true
+
+STATE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/modules"
+IGNORE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/ignore"
+
+usage() { sed -n '2,11s/^# \{0,1\}//p' "$self"; }
+
+# Módulos de esta máquina: los registrados al instalar (STATE_FILE) más los que hoy
+# aparecen como instalados (cubre lo que se instaló antes de que existiera el registro).
+installed_modules() {
+  {
+    [[ -f "$STATE_FILE" ]] && cat "$STATE_FILE"
+    "$REPO_DIR/bootstrap.sh" --list | sed 's/\x1b\[[0-9;]*m//g' | awk '$2 == "✓" { print $1 }'
+  } | awk 'NF && !seen[$0]++'
+}
+
+# ---------------------------------------------------------------- update
+
+update_repo() {
+  log "Repo ($REPO_DIR)"
+  if [[ -n "$(git -C "$REPO_DIR" status --porcelain)" ]]; then
+    warn "Hay cambios sin commit en el repo: no hago pull (haz commit o stash primero)"
+    return 0
+  fi
+  local before
+  before="$(git -C "$REPO_DIR" rev-parse HEAD)"
+  if git -C "$REPO_DIR" pull --ff-only --quiet; then
+    if [[ "$before" == "$(git -C "$REPO_DIR" rev-parse HEAD)" ]]; then
+      ok "repo al día"
+    else
+      ok "repo actualizado:"
+      git -C "$REPO_DIR" log --oneline "$before..HEAD" | sed 's/^/     /'
+    fi
+  else
+    warn "git pull falló (¿divergió de origin?); revísalo a mano"
+  fi
+}
+
+update_modules() {
+  local mods
+  mods="$(installed_modules | tr '\n' ' ')"
+  if [[ -z "${mods// /}" ]]; then
+    warn "No hay módulos registrados en esta máquina; usa: dot install"
+    return 0
+  fi
+  # shellcheck disable=SC2086 # una palabra por módulo
+  "$REPO_DIR/bootstrap.sh" $mods
+}
+
+update_tools() {
+  if command -v brew >/dev/null 2>&1; then
+    log "brew upgrade"
+    brew update --quiet
+    brew upgrade
+    brew cleanup --quiet || true
+  fi
+
+  if command -v mise >/dev/null 2>&1; then
+    log "mise upgrade"
+    MISE_YES=1 mise upgrade
+  fi
+
+  if command -v nvim >/dev/null 2>&1 && [[ -f "$REPO_DIR/nvim/lazy-lock.json" ]]; then
+    # restore (no sync): deja los plugins en las versiones de lazy-lock.json del repo.
+    log "nvim (plugins según lazy-lock.json)"
+    nvim --headless "+Lazy! restore" +qa
+    ok "plugins de nvim al día"
+  fi
+
+  # AeroSpace actualizado sigue corriendo la versión vieja hasta reiniciarlo.
+  if command -v aerospace >/dev/null 2>&1 && [[ "$(aerospace --version 2>&1)" == *"don't match"* ]]; then
+    warn "AeroSpace se actualizó: reinícialo para usar la nueva versión (las ventanas se reacomodan)"
+  fi
+}
+
+cmd_update() {
+  update_repo
+  update_modules
+  update_tools
+  printf '\n'
+  log "Todo al día. Para ver qué se desalineó: dot doctor"
+}
+
+# ---------------------------------------------------------------- doctor
+
+ISSUES=0
+issue() { warn "$*"; ISSUES=$((ISSUES + 1)); }
+
+is_ignored() {
+  [[ -f "$IGNORE_FILE" ]] && grep -v '^[[:space:]]*#' "$IGNORE_FILE" | grep -xF "$1" >/dev/null
+}
+
+# Nombres (sin tap) de todo lo que declaran los Brewfiles del repo.
+brewfile_names() {
+  sed -nE 's/^[[:space:]]*(brew|cask)[[:space:]]+"([^"]+)".*/\2/p' "$REPO_DIR"/brew/*.Brewfile |
+    sed 's#.*/##' | sort -u
+}
+
+doctor_repo() {
+  log "Repo"
+  local dirty ahead behind
+  dirty="$(git -C "$REPO_DIR" status --porcelain | wc -l | tr -d ' ')"
+  if [[ "$dirty" == 0 ]]; then
+    ok "sin cambios pendientes"
+  else
+    issue "$dirty archivo(s) con cambios sin commit (git -C $REPO_DIR status)"
+  fi
+
+  if git -C "$REPO_DIR" fetch --quiet 2>/dev/null; then
+    ahead="$(git -C "$REPO_DIR" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0)"
+    behind="$(git -C "$REPO_DIR" rev-list --count 'HEAD..@{u}' 2>/dev/null || echo 0)"
+    [[ "$ahead" == 0 ]] || issue "$ahead commit(s) sin push"
+    [[ "$behind" == 0 ]] || issue "$behind commit(s) nuevos en GitHub: corre dot update"
+    [[ "$ahead$behind" == 00 ]] && ok "sincronizado con GitHub"
+  else
+    warn "no pude hacer fetch (¿sin red o sin llave?)"
+  fi
+}
+
+doctor_modules() {
+  log "Módulos de esta máquina"
+  local m bad=0
+  for m in $(installed_modules); do
+    if [[ ! -f "$REPO_DIR/modules/$m.sh" ]]; then
+      issue "$m está registrado pero ya no existe en el repo (bórralo de $STATE_FILE)"
+      bad=1
+    elif ! bash "$REPO_DIR/lib/run-module.sh" check "$m" >/dev/null 2>&1; then
+      issue "$m incompleto: corre dot install $m"
+      bad=1
+    fi
+  done
+  [[ "$bad" == 0 ]] && ok "todos completos ($(installed_modules | tr '\n' ' '))"
+  return 0
+}
+
+doctor_brew() {
+  command -v brew >/dev/null 2>&1 || return 0
+  log "Homebrew vs Brewfiles"
+  local declared extra=""
+  declared=" $(brewfile_names | tr '\n' ' ')"
+
+  local name
+  while read -r name; do
+    name="${name##*/}"
+    [[ -z "$name" ]] && continue
+    case "$declared " in *" $name "*) continue ;; esac
+    is_ignored "$name" && continue
+    extra="$extra $name"
+  done < <({ brew leaves --installed-on-request; brew list --cask -1; } 2>/dev/null)
+
+  if [[ -z "$extra" ]]; then
+    ok "todo lo instalado está en algún Brewfile"
+  else
+    issue "instalado aquí pero en ningún Brewfile:$extra"
+    printf '     Agrégalo a brew/<módulo>.Brewfile, desinstálalo, o ignóralo en %s\n' "$IGNORE_FILE"
+  fi
+
+  # Herramientas que ya maneja mise y además están en brew.
+  local pair formula tool dup=""
+  for pair in terraform:terraform awscli:aws-cli kubernetes-cli:kubectl helm:helm \
+    node:node fnm:node uv:uv ansible:ansible pipx:pipx; do
+    formula="${pair%%:*}" tool="${pair##*:}"
+    brew list --formula "$formula" >/dev/null 2>&1 || continue
+    is_ignored "$formula" && continue
+    dup="$dup $formula"
+    [[ "$tool" == "$formula" ]] || dup="$dup(→mise $tool)"
+  done
+  [[ -z "$dup" ]] || issue "también en brew pero los maneja mise:$dup (brew uninstall …)"
+}
+
+doctor_mise() {
+  command -v mise >/dev/null 2>&1 || return 0
+  log "mise"
+  local missing
+  missing="$(mise ls --missing 2>/dev/null | awk '{ print $1 }' | tr '\n' ' ')"
+  if [[ -z "${missing// /}" ]]; then
+    ok "todas las herramientas instaladas"
+  else
+    issue "faltan versiones de: $missing(dot update)"
+  fi
+}
+
+doctor_links() {
+  log "Symlinks al repo"
+  local link broken=""
+  while IFS= read -r link; do
+    case "$(readlink "$link")" in "$REPO_DIR"/*) ;; *) continue ;; esac
+    [[ -e "$link" ]] || broken="$broken $link"
+  done < <(find "$HOME" "$HOME/.config" "$HOME/.local/bin" -maxdepth 1 -type l 2>/dev/null)
+  if [[ -z "$broken" ]]; then
+    ok "ningún symlink roto"
+  else
+    issue "symlinks rotos:$broken"
+  fi
+}
+
+cmd_doctor() {
+  doctor_repo
+  doctor_modules
+  doctor_brew
+  doctor_mise
+  doctor_links
+  printf '\n'
+  if [[ "$ISSUES" == 0 ]]; then
+    log "Todo en orden"
+  else
+    log "$ISSUES cosa(s) por revisar"
+  fi
+}
+
+# ---------------------------------------------------------------- main
+
+case "${1:-}" in
+  "")              exec "$REPO_DIR/bootstrap.sh" ;;
+  install)         shift; exec "$REPO_DIR/bootstrap.sh" "$@" ;;
+  list|ls)         exec "$REPO_DIR/bootstrap.sh" --list ;;
+  update|up)       cmd_update ;;
+  doctor|dr)       cmd_doctor ;;
+  edit)            cd "$REPO_DIR" && exec "${EDITOR:-nvim}" . ;;
+  cd|path)         printf '%s\n' "$REPO_DIR" ;;
+  -h|--help|help)  usage ;;
+  *)               die "Comando desconocido: $1 (usa: dot help)" ;;
+esac
