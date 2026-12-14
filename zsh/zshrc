@@ -186,6 +186,7 @@ if (( $+commands[dot] )); then
       'doctor:qué se desalineó'
       'edit:abrir el repo en el editor'
       'cd:ruta del repo'
+      'mac:Mac normal (off) o entorno fanzine (on)'
       'help:ayuda'
     )
     if (( CURRENT == 2 )); then
@@ -193,6 +194,8 @@ if (( $+commands[dot] )); then
     elif [[ "$words[2]" == install ]]; then
       mods=("$repo"/modules/*.sh(N:t:r))
       _values -w 'módulo' $mods
+    elif [[ "$words[2]" == mac ]]; then
+      _values 'modo' 'off[Mac normal: sin AeroSpace, barra ni bordes]' 'on[volver al entorno]' 'status[estado]'
     fi
   }
   compdef _dot dot

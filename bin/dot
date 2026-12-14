@@ -8,6 +8,7 @@
 #   dot doctor               qué se desalineó entre esta máquina y el repo
 #   dot edit                 abre el repo en $EDITOR
 #   dot cd                   imprime la ruta del repo (cd "$(dot cd)")
+#   dot mac off|on|status    Mac normal (sin AeroSpace, barra ni bordes) / volver al entorno
 #
 # Compatible con el bash 3.2 de macOS.
 set -euo pipefail
@@ -26,9 +27,10 @@ source "$REPO_DIR/lib/common.sh"
 command -v brew >/dev/null 2>&1 || load_brew_env || true
 
 STATE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/modules"
+MAC_MODE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/mac-normal"
 IGNORE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/ignore"
 
-usage() { sed -n '2,11s/^# \{0,1\}//p' "$self"; }
+usage() { sed -n '2,12s/^# \{0,1\}//p' "$self"; }
 
 # Módulos de esta máquina: los registrados al instalar (STATE_FILE) más los que hoy
 # aparecen como instalados (cubre lo que se instaló antes de que existiera el registro).
@@ -146,6 +148,10 @@ doctor_modules() {
   log "Módulos de esta máquina"
   local m bad=0
   for m in $(installed_modules); do
+    if [[ -e "$MAC_MODE_FILE" && "$m" == sketchybar ]]; then
+      ok "sketchybar en pausa (dot mac off); dot mac on para volver"
+      continue
+    fi
     if [[ ! -f "$REPO_DIR/modules/$m.sh" ]]; then
       issue "$m está registrado pero ya no existe en el repo (bórralo de $STATE_FILE)"
       bad=1
@@ -248,6 +254,98 @@ cmd_doctor() {
   fi
 }
 
+# ---------------------------------------------------------------- mac
+
+# dot mac off: Mac "de fábrica" para presentar o prestarla: apaga AeroSpace sin
+# cerrarlo (sus ventanas ocultas vuelven a la pantalla), para sketchybar y borders y
+# muestra el menú de macOS. dot mac on deshace todo. Apagado, AeroSpace no escucha
+# teclas, así que alt+shift+esc solo sirve para apagar; se vuelve con dot mac on.
+
+menu_bar_autohide() {
+  osascript -e "tell application \"System Events\" to set autohide menu bar of dock preferences to $1" >/dev/null 2>&1
+}
+service_installed() { brew list --formula "$1" >/dev/null 2>&1; }
+service_running()   { [[ "$(brew services list 2>/dev/null | awk -v s="$1" '$1 == s { print $2 }')" == started ]]; }
+
+mac_off() {
+  log "Mac normal"
+  if pgrep -xq AeroSpace; then
+    aerospace enable off && ok "AeroSpace apagado (sigue abierto, sin manejar ventanas)"
+  else
+    ok "AeroSpace no está corriendo"
+  fi
+  local s
+  for s in sketchybar borders; do
+    service_installed "$s" || continue
+    if service_running "$s"; then
+      brew services stop "$s" >/dev/null && ok "$s detenido"
+    else
+      ok "$s ya estaba detenido"
+    fi
+  done
+  if menu_bar_autohide false; then
+    ok "menú de macOS visible"
+  else
+    warn "No pude mostrar el menú: Ajustes > Centro de control > Ocultar la barra de menús"
+  fi
+  mkdir -p "$(dirname "$MAC_MODE_FILE")" && touch "$MAC_MODE_FILE"
+  log "Para volver: dot mac on"
+}
+
+mac_on() {
+  log "Entorno fanzine"
+  if menu_bar_autohide true; then
+    ok "menú de macOS oculto (aparece al llevar el mouse arriba)"
+  else
+    warn "No pude ocultar el menú: Ajustes > Centro de control > Ocultar la barra de menús"
+  fi
+  local s
+  for s in sketchybar borders; do
+    service_installed "$s" || continue
+    if service_running "$s"; then
+      ok "$s ya corría"
+    else
+      brew services start "$s" >/dev/null && ok "$s iniciado"
+    fi
+  done
+  if pgrep -xq AeroSpace; then
+    aerospace enable on && ok "AeroSpace manejando ventanas otra vez"
+  else
+    open -a AeroSpace && ok "AeroSpace iniciado"
+  fi
+  rm -f "$MAC_MODE_FILE"
+}
+
+mac_status() {
+  if [[ -e "$MAC_MODE_FILE" ]]; then
+    log "Modo: Mac normal (dot mac on para volver)"
+  else
+    log "Modo: entorno fanzine (dot mac off para una Mac normal)"
+  fi
+  if pgrep -xq AeroSpace; then ok "AeroSpace corriendo"; else warn "AeroSpace no está corriendo"; fi
+  local s
+  for s in sketchybar borders; do
+    service_installed "$s" || continue
+    if service_running "$s"; then ok "$s corriendo"; else warn "$s detenido"; fi
+  done
+  if [[ "$(defaults read NSGlobalDomain _HIHideMenuBar 2>/dev/null)" == 1 ]]; then
+    ok "menú de macOS oculto"
+  else
+    warn "menú de macOS visible"
+  fi
+  return 0
+}
+
+cmd_mac() {
+  [[ "$(os_name)" == macos ]] || die "dot mac es solo para macOS"
+  case "${1:-status}" in
+    off)    mac_off ;;
+    on)     mac_on ;;
+    status) mac_status ;;
+    *)      die "Uso: dot mac off|on|status" ;;
+  esac
+}
+
 # ---------------------------------------------------------------- main
 
 case "${1:-}" in
@@ -258,6 +356,7 @@ case "${1:-}" in
   doctor|dr)       cmd_doctor ;;
   edit)            cd "$REPO_DIR" && exec "${EDITOR:-nvim}" . ;;
   cd|path)         printf '%s\n' "$REPO_DIR" ;;
+  mac)             shift; cmd_mac "$@" ;;
   -h|--help|help)  usage ;;
   *)               die "Comando desconocido: $1 (usa: dot help)" ;;
 esac

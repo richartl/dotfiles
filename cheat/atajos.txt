@@ -18,6 +18,7 @@ aerospace | alt+shift+c              | recargar aerospace.toml
 aerospace | alt+shift+a              | esta lista de atajos
 aerospace | alt+shift+n              | nota rápida
 aerospace | alt+shift+s              | buscar en las notas (filtra, Enter abre)
+aerospace | alt+shift+esc            | Mac normal: apaga AeroSpace, barra y bordes (volver: dot mac on)
 
 # ---------------------------------------------------------------- tmux (prefijo Ctrl+A)
 tmux | Ctrl+A f              | abrir proyecto de ~/Developer (popup, ● = abierto)
@@ -75,6 +76,7 @@ dot | dot                  | menú de módulos
 dot | dot update           | pull + módulos + brew/mise/nvim
 dot | dot doctor           | qué se desalineó entre la Mac y el repo
 dot | dot edit             | abrir el repo en nvim
+dot | dot mac off / on     | Mac normal (presentar, prestarla) / volver al entorno
 dot | cheat add / edit     | agregar / editar atajos de esta lista
 dot | n "texto #tag"       | nota rápida (sin tag = inbox)
 dot | notas [tag]          | buscar y abrir notas

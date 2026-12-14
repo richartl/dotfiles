@@ -42,9 +42,14 @@ dot list               # estado de los módulos
 dot update             # pull del repo + reinstala los módulos de esta máquina + brew/mise/nvim
 dot doctor             # qué se desalineó entre esta máquina y el repo
 dot edit               # abrir el repo en $EDITOR
+dot mac off|on|status  # Mac normal (presentar, prestarla) / volver al entorno fanzine
 cd "$(dot cd)"         # ir al repo
 ```
 
+- `dot mac off` deja la Mac como de fábrica sin desinstalar nada: apaga AeroSpace (sigue
+  abierto, las ventanas ocultas vuelven a la pantalla), para sketchybar y borders y muestra el
+  menú de macOS. También con `alt+shift+esc`. Apagado, AeroSpace no escucha teclas, así que se
+  regresa con `dot mac on`. `dot doctor` sabe que está en pausa y no lo marca como error.
 - `dot update` no hace pull si el repo tiene cambios sin commit. Los plugins de nvim quedan
   en las versiones de `lazy-lock.json` (restore, no sync).
 - `dot doctor` revisa:

@@ -8,7 +8,8 @@ opcionalmente, Linux. En una máquina nueva: clonar y correr `./bootstrap.sh`.
 - `bootstrap.sh`: punto de entrada. Menú (fzf, o numerado sin fzf) para escoger módulos;
   también `--list`, `--all` y `./bootstrap.sh <módulo>...`. Resuelve dependencias y corre
   cada módulo en su propio proceso con `lib/run-module.sh`. Debe funcionar con bash 3.2.
-- `bin/dot`: comando global (`~/.local/bin/dot`): `update`, `doctor`, `install`, `list`, `edit`.
+- `bin/dot`: comando global (`~/.local/bin/dot`): `update`, `doctor`, `install`, `list`, `edit`,
+  `mac off|on` (Mac normal: apaga AeroSpace, sketchybar y borders y muestra el menú; `alt+shift+esc`).
   Los módulos de cada máquina se registran en `~/.config/dotfiles/modules` (local).
 - `bin/tmux-sessionizer`: abrir proyectos (repos de `~/Developer`) como sesiones de tmux.
   Enlazado por el módulo terminal; `Ctrl+A f` en tmux y `Ctrl-f` en zsh.

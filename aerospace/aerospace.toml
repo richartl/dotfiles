@@ -370,6 +370,10 @@ alt-shift-n = 'exec-and-forget "$HOME/.local/bin/ventanita" "Nota rápida" 90 5 
 # alt+shift+s: buscar en las notas (notas): escribe para filtrar, Enter abre en nvim.
 alt-shift-s = 'exec-and-forget "$HOME/.local/bin/ventanita" Notas 110 34 notas'
 
+# alt+shift+esc: Mac normal (dot mac off): apaga AeroSpace, sketchybar y borders y
+# muestra el menú. Solo apaga: apagado no hay teclas; se vuelve con `dot mac on`.
+alt-shift-esc = 'exec-and-forget "$HOME/.local/bin/dot" mac off'
+
 
 # ============================================
 # MANTENIMIENTO
