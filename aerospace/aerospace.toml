@@ -41,9 +41,14 @@ persistent-workspaces = [
 
 # Con los dos Dell conectados:
 #
-# DELL P2722H        DELL S2725
-# ───────────        ──────────
-# 1 2 3 4            5 6 7 8 9
+# DELL P2722H (izq)          DELL S2725H (der)
+# ─────────────────          ─────────────────
+# 1 Chrome "Ricardo"         2 Ghostty (código)
+# 3 Chrome "Bujia" + BujiOps 6 7 8 9 libres
+# 4 libre
+# 5 Chrome "Red Hat"
+#
+# (qué app va a cada workspace: ver APPS POR WORKSPACE)
 #
 # Si el monitor indicado no existe:
 # usa el monitor MAIN como fallback.
@@ -58,7 +63,8 @@ persistent-workspaces = [
 3 = ['^DELL P2722H$', 'main']
 4 = ['^DELL P2722H$', 'main']
 
-5 = ['^DELL S2725H$', 'main']
+5 = ['^DELL P2722H$', 'main']
+
 6 = ['^DELL S2725H$', 'main']
 7 = ['^DELL S2725H$', 'main']
 8 = ['^DELL S2725H$', 'main']
@@ -81,6 +87,41 @@ outer.left = 0
 outer.bottom = 0
 outer.top = 30
 outer.right = 0
+
+
+# ============================================
+# APPS POR WORKSPACE
+# ============================================
+
+# Al abrir una ventana, AeroSpace la manda a su workspace. Solo aplica a
+# ventanas nuevas; las que ya están abiertas no se mueven.
+# Chrome: cada perfil va a su workspace; se reconoce por el final del título
+# ("… - Google Chrome - <perfil>"). Ventanas sin perfil en el título (p. ej. si
+# solo hay un perfil) se abren donde estés.
+
+[[on-window-detected]]
+if.app-id = 'com.mitchellh.ghostty'
+run = 'move-node-to-workspace 2'
+
+[[on-window-detected]]
+if.app-id = 'com.google.Chrome'
+if.window-title-regex-substring = '- Google Chrome - Ricardo$'
+run = 'move-node-to-workspace 1'
+
+[[on-window-detected]]
+if.app-id = 'com.google.Chrome'
+if.window-title-regex-substring = '- Google Chrome - Bujia$'
+run = 'move-node-to-workspace 3'
+
+# App de Chrome "BujiOps" (instalada desde Chrome; el id es fijo por app).
+[[on-window-detected]]
+if.app-id = 'com.google.Chrome.app.bdahbbfdbcjgelnpphemfdghknaghkil'
+run = 'move-node-to-workspace 3'
+
+[[on-window-detected]]
+if.app-id = 'com.google.Chrome'
+if.window-title-regex-substring = '- Google Chrome - Red Hat$'
+run = 'move-node-to-workspace 5'
 
 
 # ============================================
@@ -125,6 +166,11 @@ run = 'layout floating'
 
 [[on-window-detected]]
 if.app-id = 'com.raycast.macos'
+run = 'layout floating'
+
+# Spotify flota en el workspace donde estés.
+[[on-window-detected]]
+if.app-id = 'com.spotify.client'
 run = 'layout floating'
 
 # Ventanas de ajustes de cualquier app (título exacto, así no atrapa pestañas
@@ -176,8 +222,8 @@ alt-shift-l = 'move right'
 # Alt + número
 # Ir al workspace.
 #
-# 1-4 -> DELL P2722H
-# 5-9 -> DELL S2725
+# 1 3 4 5   -> DELL P2722H (izq)
+# 2 6 7 8 9 -> DELL S2725H (der)
 
 alt-1 = 'workspace 1'
 alt-2 = 'workspace 2'
@@ -202,11 +248,11 @@ alt-9 = 'workspace 9'
 # También sirve para mover ventanas
 # de un monitor al otro:
 #
-# Alt + Shift + 2
-# -> ventana al P2722H
+# Alt + Shift + 1
+# -> ventana al P2722H (izq)
 #
-# Alt + Shift + 6
-# -> ventana al S2725
+# Alt + Shift + 2
+# -> ventana al S2725H (der)
 
 alt-shift-1 = 'move-node-to-workspace 1'
 alt-shift-2 = 'move-node-to-workspace 2'

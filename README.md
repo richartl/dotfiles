@@ -134,7 +134,13 @@ Sin gaps: las ventanas ocupan toda la pantalla (menos la barra). Flotan solas Fi
 del Sistema, Calculadora, Monitor de Actividad, Vista Previa, 1Password, Raycast, Karabiner y
 cualquier ventana titulada "Ajustes"/"Settings"/"Preferencias" (reglas `on-window-detected`).
 Los diálogos flotan siempre. `alt+shift+space` alterna flotante/mosaico a mano.
-Los workspaces 1–4 van al DELL P2722H y 5–9 al DELL S2725H. Si esos monitores no están, todo
+Workspaces por monitor: 1, 3, 4 y 5 en el DELL P2722H (izquierdo); 2 y 6–9 en el DELL S2725H
+(derecho). Cada app nueva se abre en su workspace:
+- Ghostty → 2
+- Chrome, según el perfil del título de la ventana: "Ricardo" → 1, "Bujia" → 3, "Red Hat" → 5
+- app BujiOps → 3
+
+Spotify flota. Todo eso está en la sección APPS POR WORKSPACE de `aerospace.toml`. Si esos monitores no están, todo
 cae en la pantalla principal.
 
 ### SketchyBar
