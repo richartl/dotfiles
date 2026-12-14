@@ -111,9 +111,12 @@ install() {
 test_github_aliases() {
   local alias who
   while read -r alias; do
-    ssh -G "$alias" 2>/dev/null | grep -qx 'hostname github.com' || continue
+    # Sin -q: grep -q corta el pipe y, con pipefail, ssh -G "falla" por SIGPIPE.
+    ssh -G "$alias" 2>/dev/null | grep -x 'hostname github.com' >/dev/null || continue
+    # GitHub cierra con código 1 aun cuando autentica (no da shell): `|| true` para
+    # que set -e no tumbe el módulo; el resultado se lee del texto "Hi <usuario>!".
     who="$(ssh -n -T -o BatchMode=yes -o ConnectTimeout=10 "git@$alias" 2>&1 |
-      sed -n 's/^Hi \([^!]*\)!.*/\1/p')"
+      sed -n 's/^Hi \([^!]*\)!.*/\1/p' || true)"
     if [[ -n "$who" ]]; then
       ok "$alias: GitHub te reconoce como $who"
     else

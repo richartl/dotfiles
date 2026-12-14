@@ -37,7 +37,7 @@ ya está instalado (para eso, `brew upgrade` y `mise upgrade`).
 | `base` | Homebrew, git, curl, jq, fzf, ripgrep, fd, shellcheck, mise | — |
 | `shell` | plugins de zsh, starship, zoxide, eza, bat, wd y el bloque `devops-env` en `~/.zshrc` | base |
 | `terminal` | Ghostty, JetBrainsMono Nerd Font, tmux | base |
-| `git` | gh, lazygit, colores fanzine de git | base |
+| `git` | gh, lazygit, colores fanzine de git, perfil de trabajo en `~/Developer/redhat/` | base |
 | `ssh` | CLI de 1Password; config SSH genérica; baja hosts (`ssh-hosts`) y llaves públicas de 1Password | base |
 | `nvim` | Neovim (LazyVim), lua-language-server, stylua; restaura plugins de `lazy-lock.json` | base, git |
 | `devops` | mise (`mise/config.toml`) + psql, yq, httpie | base |
@@ -75,6 +75,17 @@ toca el repo ni el disco de las máquinas nuevas.
 En una máquina nueva, antes de `./bootstrap.sh ssh`, activa en 1Password > Ajustes >
 Desarrollador: "Usar el agente SSH" e "Integrar con 1Password CLI". Para una llave nueva:
 impórtala en la bóveda Personal (título = nombre del archivo) y agrégale su host a `ssh-hosts`.
+
+### Git por carpeta
+
+- Fuera de `~/Developer/redhat/` todo es personal: `git@github.com:` usa la llave personal
+  (`Host github.com` en `ssh-hosts`) y los commits salen con el correo de `~/.gitconfig`.
+- Dentro de `~/Developer/redhat/`, `git/redhat.gitconfig` (activado con `includeIf` en
+  `~/.gitconfig`) reescribe las URLs de GitHub, SSH o HTTPS, a `github.com-redhat` (llave
+  `redhat` en 1Password). También pone el correo de trabajo, que vive en
+  `~/.config/git/redhat-identity.gitconfig` (local; el módulo lo pregunta la primera vez).
+- `includeIf` aplica a repos ya clonados. Para clonar, usa el alias:
+  `git clone git@github.com-redhat:org/repo.git`.
 
 ### AeroSpace
 

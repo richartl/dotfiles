@@ -1,0 +1,17 @@
+# Perfil de trabajo (Red Hat). Se activa solo dentro de ~/Developer/redhat/:
+# el módulo git agrega a ~/.gitconfig
+#   [includeIf "gitdir:~/Developer/redhat/"] path = <repo>/git/redhat.gitconfig
+#
+# Fuera de esa carpeta todo es personal (github.com usa la llave personal).
+
+# Cualquier URL de GitHub (SSH o HTTPS) usa el alias con la llave de Red Hat
+# (Host github.com-redhat en ~/.ssh/config.d/hosts, llave "redhat" en 1Password).
+# Ojo: aplica a repos ya clonados. Para clonar usa git@github.com-redhat:org/repo.git
+[url "git@github.com-redhat:"]
+	insteadOf = git@github.com:
+	insteadOf = https://github.com/
+
+# El correo del trabajo no va en el repo público: vive en este archivo local, que
+# crea el módulo git (te lo pregunta la primera vez).
+[include]
+	path = ~/.config/git/redhat-identity.gitconfig

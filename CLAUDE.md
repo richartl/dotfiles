@@ -36,6 +36,9 @@ opcionalmente, Linux. En una máquina nueva: clonar y correr `./bootstrap.sh`.
   repo es público: nunca agregar ahí hosts, IPs, usuarios ni llaves. Los hosts viven en el
   documento `ssh-hosts` de 1Password (→ `~/.ssh/config.d/hosts`) y lo propio de una máquina
   en `~/.ssh/config.d/local`. `~/.ssh/config` es local y carga el repo con el bloque `ssh-env`.
+- `git/redhat.gitconfig`: perfil de trabajo, activado con `includeIf "gitdir:~/Developer/redhat/"`
+  en `~/.gitconfig`. Reescribe las URLs de GitHub a `github.com-redhat`. El correo de trabajo va
+  en `~/.config/git/redhat-identity.gitconfig`, nunca en el repo.
 - `git/fanzine.gitconfig`: solo colores de git. Bootstrap lo agrega a `~/.gitconfig` con
   `include.path`. Nunca versionar `~/.gitconfig` completo, porque contiene nombre, correo y
   configuración de cada máquina.
