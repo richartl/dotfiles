@@ -25,7 +25,8 @@ opcionalmente, Linux. En una máquina nueva: clonar y correr `./bootstrap.sh`.
   `brew_bundle`, `brewfile_satisfied`, `brew_trust`).
 - `brew/<módulo>.Brewfile`: utilidades sin versión importante y apps de cada módulo (casks
   dentro de `if OS.mac?`). `brew_bundle` no actualiza lo ya instalado. Los taps de terceros
-  necesitan `brew_trust` en el módulo.
+  necesitan `brew_trust` en el módulo. Si un módulo instala una fórmula fuera del Brewfile,
+  declararla ahí con `# aparte: <fórmula>` para que `dot doctor` no la marque como extra.
 - `mise/config.toml`: herramientas con versión. Enlazado a `~/.config/mise/config.toml`.
 - `zsh/zshrc`: config portable de zsh (brew, mise, plugins, aliases, funciones). `~/.zshrc`
   sigue siendo un archivo local que solo la carga desde el bloque `devops-env`. Lo

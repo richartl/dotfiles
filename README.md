@@ -55,7 +55,7 @@ cd "$(dot cd)"         # ir al repo
 - `dot doctor` revisa:
   - cambios sin commit o sin push
   - módulos incompletos
-  - paquetes de brew que no están en ningún Brewfile
+  - paquetes de brew que no están en ningún Brewfile (ni declarados con `# aparte:`)
   - herramientas duplicadas entre brew y mise
   - versiones de mise que faltan
   - symlinks rotos

@@ -118,8 +118,11 @@ is_ignored() {
 }
 
 # Nombres (sin tap) de todo lo que declaran los Brewfiles del repo.
+# Nombres de los Brewfiles, más los que un módulo instala aparte (compilan desde
+# código, son opcionales) y declara con un comentario `# aparte: <fórmula>`.
 brewfile_names() {
-  sed -nE 's/^[[:space:]]*(brew|cask)[[:space:]]+"([^"]+)".*/\2/p' "$REPO_DIR"/brew/*.Brewfile |
+  sed -nE 's/^[[:space:]]*(brew|cask)[[:space:]]+"([^"]+)".*/\2/p;
+          s/^[[:space:]]*#[[:space:]]*aparte:[[:space:]]*([^[:space:]]+).*/\1/p' "$REPO_DIR"/brew/*.Brewfile |
     sed 's#.*/##' | sort -u
 }
 
