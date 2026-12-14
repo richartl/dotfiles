@@ -50,8 +50,10 @@ Durante la corrida te va a pedir:
 `git@github.com-me:…` en cuanto el módulo `ssh` comprueba que GitHub acepta la llave de
 1Password, para que `cheat add` y `dot` puedan hacer push.
 
-Si el menú de macOS sigue transparente detrás de la barra, cierra sesión y vuelve a entrar. Puedes
-repetir `./bootstrap.sh` o `dot install <módulo>` las veces que quieras: solo completa lo que falte.
+Si el menú de macOS sigue transparente detrás de la barra, cierra sesión y vuelve a entrar. En la
+Mac del trabajo, además, `dot install work` (gcloud, oc, sqlcl…; no entra en `--all`).
+
+### Módulos sueltos (`bootstrap.sh`)
 
 `./bootstrap.sh` instala primero el módulo `base` (Homebrew, fzf, git…) y luego abre un menú
 para escoger qué más instalar (TAB marca, ENTER instala). Sin fzf cae a un menú numerado.
