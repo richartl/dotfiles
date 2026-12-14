@@ -38,6 +38,7 @@ ya está instalado (para eso, `brew upgrade` y `mise upgrade`).
 | `shell` | plugins de zsh, starship, zoxide, eza, bat, wd y el bloque `devops-env` en `~/.zshrc` | base |
 | `terminal` | Ghostty, JetBrainsMono Nerd Font, tmux | base |
 | `git` | gh, lazygit, colores fanzine de git | base |
+| `ssh` | CLI de 1Password; config SSH genérica; baja hosts (`ssh-hosts`) y llaves públicas de 1Password | base |
 | `nvim` | Neovim (LazyVim), lua-language-server, stylua; restaura plugins de `lazy-lock.json` | base, git |
 | `devops` | mise (`mise/config.toml`) + psql, yq, httpie | base |
 | `containers` | docker CLI, docker-compose, colima | base |
@@ -54,6 +55,26 @@ paquetes van en `brew/<nombre>.Brewfile`. Para agregar uno, crea ambos y agréga
 
 Si un destino ya existía como archivo real, se respalda como `<archivo>.bak.<fecha>` antes de
 enlazarlo.
+
+### SSH (1Password)
+
+Las llaves privadas viven en 1Password y su agente las sirve con Touch ID. Ningún secreto
+toca el repo ni el disco de las máquinas nuevas.
+
+- `ssh/config` (repo, público): solo lo genérico. Usa el agente de 1Password e incluye
+  `~/.ssh/config.d/*`. `~/.ssh/config` sigue siendo local (colima le escribe) y lo carga
+  desde el bloque `ssh-env`.
+- `~/.ssh/config.d/hosts`: hosts que se sincronizan. La fuente es el documento `ssh-hosts`
+  en 1Password; el módulo lo baja. Para cambiarlo, edita el documento y corre
+  `./bootstrap.sh ssh`.
+- `~/.ssh/config.d/local`: hosts solo de esa máquina (p. ej. llaves del trabajo en disco).
+  No se sincroniza.
+- Cada host apunta a `IdentityFile ~/.ssh/<nombre>.pub`, que el módulo baja de los items
+  "SSH Key" de 1Password. El título del item tiene que ser igual al nombre del archivo.
+
+En una máquina nueva, antes de `./bootstrap.sh ssh`, activa en 1Password > Ajustes >
+Desarrollador: "Usar el agente SSH" e "Integrar con 1Password CLI". Para una llave nueva:
+impórtala en la bóveda Personal (título = nombre del archivo) y agrégale su host a `ssh-hosts`.
 
 ### AeroSpace
 

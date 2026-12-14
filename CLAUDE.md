@@ -32,6 +32,10 @@ opcionalmente, Linux. En una máquina nueva: clonar y correr `./bootstrap.sh`.
   - `borders/bordersrc` → `~/.config/borders/bordersrc` (JankyBorders, corre con `brew services`)
   - `sketchybar/` → `~/.config/sketchybar` (barra con workspaces de AeroSpace; colores en
     `sketchybar/colors.sh`; corre con `brew services`)
+- `ssh/config`: config SSH genérica (agente de 1Password, `Include ~/.ssh/config.d/*`). El
+  repo es público: nunca agregar ahí hosts, IPs, usuarios ni llaves. Los hosts viven en el
+  documento `ssh-hosts` de 1Password (→ `~/.ssh/config.d/hosts`) y lo propio de una máquina
+  en `~/.ssh/config.d/local`. `~/.ssh/config` es local y carga el repo con el bloque `ssh-env`.
 - `git/fanzine.gitconfig`: solo colores de git. Bootstrap lo agrega a `~/.gitconfig` con
   `include.path`. Nunca versionar `~/.gitconfig` completo, porque contiene nombre, correo y
   configuración de cada máquina.

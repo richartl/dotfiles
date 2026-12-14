@@ -1,0 +1,19 @@
+# Config SSH genérica. El repo es PÚBLICO: aquí no van hosts, IPs, usuarios ni llaves.
+#
+# ~/.ssh/config sigue siendo un archivo local (colima y otros le agregan cosas) y
+# carga este archivo desde un bloque `ssh-env` que pone el módulo ssh.
+#
+# - Las llaves privadas viven en 1Password: su agente las sirve con Touch ID.
+# - Los hosts (alias de GitHub, servidores) están en ~/.ssh/config.d/, que el
+#   módulo ssh baja de 1Password (documento "ssh-hosts") a config.d/hosts. Lo
+#   que es solo de una máquina (p. ej. llaves del trabajo) va en config.d/local,
+#   que no se sincroniza.
+# - Las llaves públicas (~/.ssh/*.pub) solo eligen qué llave del agente usar
+#   en cada host (IdentityFile ~/.ssh/<nombre>.pub + IdentitiesOnly yes).
+
+Include ~/.ssh/config.d/*
+
+Host *
+  IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+  ServerAliveInterval 60
+  ServerAliveCountMax 3
