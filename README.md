@@ -4,18 +4,54 @@ Entorno reproducible para macOS (Apple Silicon e Intel) y, opcionalmente, Linux.
 
 ## Instalación
 
-En una Mac nueva:
+### Antes de empezar (a mano, una sola vez)
+
+Lo que ningún script puede hacer por ti en una Mac nueva:
+
+1. Inicia sesión en iCloud y activa iCloud Drive (Ajustes > tu cuenta > iCloud). Lo usa el
+   módulo `notas`.
+2. Instala 1Password (App Store o 1password.com), inicia sesión y en 1Password > Ajustes >
+   Desarrollador activa "Usar el agente SSH" e "Integrar con 1Password CLI". Si lo saltas, el
+   módulo `ssh` instala el CLI, avisa y te pide volver a correrlo.
+3. No hace falta Xcode completo: las Command Line Tools bastan, incluso para compilar borders.
+
+### Instalar
+
+Un solo comando en la Terminal de la Mac nueva:
 
 ```sh
-xcode-select --install            # trae git
-git clone https://github.com/richartl/dotfiles.git ~/Developer/personal/dotfiles
-cd ~/Developer/personal/dotfiles
-./bootstrap.sh
-exec zsh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/richartl/dotfiles/master/install.sh)"
 ```
 
-El clone va por HTTPS porque la llave SSH todavía no existe. Después puedes cambiar el remote:
-`git remote set-url origin git@github.com-me:richartl/dotfiles.git`.
+`install.sh` instala las Command Line Tools si faltan (acepta el diálogo de Apple; espera solo),
+clona el repo por HTTPS en `~/Developer/personal/dotfiles` y corre `./bootstrap.sh --all`. Al
+terminar, `exec zsh`. Para escoger módulos en vez de todo, agrega sus nombres al final:
+`... install.sh)" install aerospace nvim`. Es idempotente: en una Mac que ya lo tiene, hace pull
+y completa lo que falte.
+
+A mano es lo mismo en cuatro pasos:
+
+```sh
+xcode-select --install
+git clone https://github.com/richartl/dotfiles.git ~/Developer/personal/dotfiles
+cd ~/Developer/personal/dotfiles && ./bootstrap.sh --all
+```
+
+Durante la corrida te va a pedir:
+
+- La contraseña de tu usuario, para instalar Homebrew.
+- Permiso de Accesibilidad para AeroSpace y para Karabiner (Ajustes > Privacidad y seguridad >
+  Accesibilidad). Sin el de AeroSpace no maneja ventanas ni atajos.
+- Con el módulo `git`, el correo del trabajo por si usas `~/Developer/redhat/`. Queda local.
+
+### Después
+
+`dot doctor` dice qué quedó pendiente. El remote del repo pasa solo de HTTPS a
+`git@github.com-me:…` en cuanto el módulo `ssh` comprueba que GitHub acepta la llave de
+1Password, para que `cheat add` y `dot` puedan hacer push.
+
+Si el menú de macOS sigue transparente detrás de la barra, cierra sesión y vuelve a entrar. Puedes
+repetir `./bootstrap.sh` o `dot install <módulo>` las veces que quieras: solo completa lo que falte.
 
 `./bootstrap.sh` instala primero el módulo `base` (Homebrew, fzf, git…) y luego abre un menú
 para escoger qué más instalar (TAB marca, ENTER instala). Sin fzf cae a un menú numerado.

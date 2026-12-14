@@ -5,6 +5,8 @@ opcionalmente, Linux. En una máquina nueva: clonar y correr `./bootstrap.sh`.
 
 ## Estructura
 
+- `install.sh`: arranque de una Mac nueva con un solo `curl`: Command Line Tools, clone por
+  HTTPS y `bootstrap.sh --all`. No depende de nada del repo (corre antes del clone).
 - `bootstrap.sh`: punto de entrada. Menú (fzf, o numerado sin fzf) para escoger módulos;
   también `--list`, `--all` y `./bootstrap.sh <módulo>...`. Resuelve dependencias y corre
   cada módulo en su propio proceso con `lib/run-module.sh`. Debe funcionar con bash 3.2.

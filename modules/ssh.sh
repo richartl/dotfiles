@@ -107,6 +107,17 @@ install() {
   test_github_aliases
 }
 
+# En una Mac nueva el repo se clona por HTTPS (todavía no hay llave). En cuanto GitHub
+# acepta el alias personal, el remote pasa a SSH para que cheat add y dot puedan hacer push.
+switch_repo_remote() {
+  local alias="$1" url path
+  url="$(git -C "$REPO_DIR" remote get-url origin 2>/dev/null || true)"
+  [[ "$url" == https://github.com/* ]] || return 0
+  path="${url#https://github.com/}"
+  git -C "$REPO_DIR" remote set-url origin "git@$alias:$path"
+  ok "remote del repo: git@$alias:$path (antes HTTPS)"
+}
+
 # Prueba cada alias de ~/.ssh/config.d/hosts que apunte a github.com.
 test_github_aliases() {
   local alias who
@@ -119,6 +130,7 @@ test_github_aliases() {
       sed -n 's/^Hi \([^!]*\)!.*/\1/p' || true)"
     if [[ -n "$who" ]]; then
       ok "$alias: GitHub te reconoce como $who"
+      [[ "$alias" == github.com-me ]] && switch_repo_remote "$alias"
     else
       warn "$alias: GitHub no aceptó la llave (prueba: ssh -T git@$alias)"
     fi
