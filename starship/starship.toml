@@ -7,7 +7,9 @@
 #   xerox #2de2e6 · riso #3d5afe
 # ============================================================
 
-format = "$directory$git_branch$git_status$docker_context$kubernetes$nodejs$python$golang$java$terraform$cmd_duration$line_break$character"
+# Minimalista: carpeta, y solo dentro de un repo la rama y su estado. Nada de
+# contextos de k8s/aws/docker ni versiones de lenguajes.
+format = "$directory$git_branch$git_status$cmd_duration$line_break$character"
 
 [directory]
 style = "bg:#f7e600 fg:#0b0b0b bold"
@@ -25,35 +27,6 @@ format = "[ $symbol$branch ]($style) "
 [git_status]
 style = "bg:#e10600 fg:#efe9dc bold"
 format = "([ $all_status$ahead_behind ]($style) )"
-
-[docker_context]
-style = "bg:#efe9dc fg:#0b0b0b bold"
-format = "[ DOCKER $context ]($style) "
-
-[kubernetes]
-disabled = false
-style = "bg:#2de2e6 fg:#0b0b0b bold"
-format = "[ K8S $context( · $namespace) ]($style) "
-
-[nodejs]
-style = "bg:#2a2a2a fg:#efe9dc bold"
-format = "[ NODE $version ]($style) "
-
-[python]
-style = "bg:#efe9dc fg:#0b0b0b bold"
-format = "[ PY $version( \\($virtualenv\\)) ]($style) "
-
-[golang]
-style = "bg:#2a2a2a fg:#efe9dc bold"
-format = "[ GO $version ]($style) "
-
-[java]
-style = "bg:#efe9dc fg:#0b0b0b bold"
-format = "[ JAVA $version ]($style) "
-
-[terraform]
-style = "bg:#3d5afe fg:#efe9dc bold"
-format = "[ TF $workspace ]($style) "
 
 [cmd_duration]
 min_time = 1000

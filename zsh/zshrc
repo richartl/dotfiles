@@ -79,6 +79,28 @@ export FZF_CTRL_R_OPTS="
 "
 
 # ----------------------------------------
+# Tab: acepta la sugerencia gris de zsh-autosuggestions; si no hay, completa
+# normal (con fzf-completion si está, para que siga funcionando **<Tab>).
+# Va después de fzf porque fzf también se adueña de Tab.
+# ----------------------------------------
+if (( ${+functions[_zsh_autosuggest_start]} )); then
+  _tab_accept_or_complete() {
+    if [[ -n "$POSTDISPLAY" ]]; then
+      zle autosuggest-accept
+    elif (( ${+widgets[fzf-completion]} )); then
+      zle fzf-completion
+    else
+      zle expand-or-complete
+    fi
+  }
+  zle -N _tab_accept_or_complete
+  # Que autosuggestions no envuelva este widget: borraría la sugerencia antes de
+  # que podamos aceptarla.
+  ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(_tab_accept_or_complete)
+  bindkey '^I' _tab_accept_or_complete
+fi
+
+# ----------------------------------------
 # Starship
 # ----------------------------------------
 (( $+commands[starship] )) && eval "$(starship init zsh)"
