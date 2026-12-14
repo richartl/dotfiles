@@ -166,6 +166,11 @@ export PATH="$HOME/.local/bin:$PATH"
 [[ -f "$HOME/.google-cloud-sdk/path.zsh.inc" ]]       && source "$HOME/.google-cloud-sdk/path.zsh.inc"
 [[ -f "$HOME/.google-cloud-sdk/completion.zsh.inc" ]] && source "$HOME/.google-cloud-sdk/completion.zsh.inc"
 
+# ----------------------------------------
+# 1Password CLI (op): autocompletado (el módulo ssh lo instala)
+# ----------------------------------------
+(( $+commands[op] )) && eval "$(op completion zsh)"
+
 # ============================================================
 # dot (comando del repo de dotfiles): autocompletado de subcomandos y módulos
 # ============================================================

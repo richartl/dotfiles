@@ -103,7 +103,7 @@ se usan porque en teclado ABC escriben la ñ y el ¿.)
 | `shell` | plugins de zsh, starship, zoxide, eza, bat, wd y el bloque `devops-env` en `~/.zshrc` | base |
 | `terminal` | Ghostty, JetBrainsMono Nerd Font, tmux, `tmux-sessionizer` | base |
 | `git` | gh, lazygit, colores fanzine de git, perfil de trabajo en `~/Developer/redhat/` | base |
-| `ssh` | CLI de 1Password; config SSH genérica; baja hosts (`ssh-hosts`) y llaves públicas de 1Password | base |
+| `ssh` | CLI de 1Password (con autocompletado en zsh); config SSH genérica; baja hosts (`ssh-hosts`) y llaves públicas de 1Password | base |
 | `nvim` | Neovim (LazyVim), lua-language-server, stylua; restaura plugins de `lazy-lock.json` | base, git |
 | `devops` | mise (`mise/config.toml`) + psql, yq, httpie | base |
 | `containers` | docker CLI, docker-compose, colima, sbx (Docker Sandboxes) | base |
