@@ -51,7 +51,7 @@ Durante la corrida te va a pedir:
 1Password, para que `cheat add` y `dot` puedan hacer push.
 
 Si el menú de macOS sigue transparente detrás de la barra, cierra sesión y vuelve a entrar. En la
-Mac del trabajo, además, `dot install work` (gcloud, oc, sqlcl…; no entra en `--all`).
+Mac del trabajo, además, `dot install work` (gcloud, sqlcl…; no entra en `--all`).
 
 ### Módulos sueltos (`bootstrap.sh`)
 
@@ -148,7 +148,7 @@ se usan porque en teclado ABC escriben la ñ y el ¿.)
 | `git` | gh, lazygit, colores fanzine de git, perfil de trabajo en `~/Developer/redhat/` | base |
 | `ssh` | CLI de 1Password (con autocompletado en zsh); config SSH genérica; baja hosts (`ssh-hosts`) y llaves públicas de 1Password | base |
 | `nvim` | Neovim (LazyVim), lua-language-server, stylua; restaura plugins de `lazy-lock.json` | base, git |
-| `devops` | mise (`mise/config.toml`) + psql, yq, httpie | base |
+| `devops` | mise (`mise/config.toml`) + psql, yq, httpie, oc (OpenShift CLI), Claude Code | base |
 | `containers` | docker CLI, docker-compose, colima, sbx (Docker Sandboxes) | base |
 | `cli` | btop, htop, dust, duf, entr, hyperfine, tldr, watch, wget, rclone, tree, tailscale, ffmpeg, imagemagick | base |
 | `aerospace` | AeroSpace (tiling estilo i3) + bordes fanzine con JankyBorders + `ventanita` (ventanitas de `alt+shift+a`, `alt+shift+n` y `alt+shift+s`) | base |
@@ -156,7 +156,7 @@ se usan porque en teclado ABC escriben la ñ y el ¿.)
 | `notas` | `n` y `notas`: notas rápidas en iCloud Drive/Notas, organizadas por `#tag` y día | base |
 | `apps` | Raycast, Karabiner-Elements | base |
 | `macos` | `defaults` para AeroSpace (Mission Control agrupado, Spaces compartidos entre pantallas, Dock oculto) y Finder | — |
-| `work` | gcloud, session-manager-plugin, sqlcl, openjdk, oc, cloud-sql-proxy (no entra en `--all`) | base |
+| `work` | gcloud, session-manager-plugin, sqlcl, openjdk, cloud-sql-proxy (no entra en `--all`) | base |
 
 Cada módulo es `modules/<nombre>.sh` (con `DESC`, `DEPS`, `is_installed` e `install`) y sus
 paquetes van en `brew/<nombre>.Brewfile`. Para agregar uno, crea ambos y agrégalo a `MODULES` en

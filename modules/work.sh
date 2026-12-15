@@ -1,5 +1,5 @@
 # shellcheck shell=bash disable=SC2034
-DESC="Trabajo: gcloud, session-manager, sqlcl, oc, cloud-sql-proxy"
+DESC="Trabajo: gcloud, session-manager, sqlcl, cloud-sql-proxy"
 DEPS="base"
 
 is_installed() {

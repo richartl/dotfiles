@@ -1,5 +1,5 @@
 # shellcheck shell=bash disable=SC2034
-DESC="mise: terraform, aws-cli, kubectl, helm, node, ansible; psql, yq"
+DESC="mise: terraform, aws-cli, kubectl, helm, node, ansible; psql, yq, oc, Claude Code"
 DEPS="base"
 
 is_installed() {

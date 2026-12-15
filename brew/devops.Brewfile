@@ -3,3 +3,8 @@
 brew "libpq" # psql
 brew "yq"
 brew "httpie"
+brew "openshift-cli" # oc
+
+if OS.mac?
+  cask "claude-code"
+end
