@@ -138,6 +138,26 @@ y si AeroSpace la detectó antes de que Ghostty le pusiera el título y la mand�
 flota y la trae al workspace actual. (`alt+n` y `alt+?` no
 se usan porque en teclado ABC escriben la ñ y el ¿.)
 
+### Cuentas de Claude Code (`cuenta`)
+
+Módulo `claude`. Claude Code guarda el login, los settings, el historial y los plugins en un
+directorio de configuración (`CLAUDE_CONFIG_DIR`), así que una cuenta por directorio:
+`~/.claude` es la principal y `~/.claude-<alias>` las demás. Sirve para repartir el trabajo
+entre dos cuentas Max sin salir y entrar.
+
+```sh
+cuenta                 # lista: alias, correo y plan; ● = la activa en esta shell
+cuenta add trabajo     # crea ~/.claude-trabajo (copia tu settings.json) y abre el login
+cuenta trabajo         # esta shell (y la sesión de tmux) usan esa cuenta
+cuenta principal       # volver a ~/.claude (también vale su usuario de correo)
+```
+
+Para saber cuál estás usando: starship pone un recorte cian con el alias cuando no es la
+principal, y dentro de Claude Code la barra de estado (`bin/claude-statusline`) muestra la
+cuenta, el modelo, la carpeta, el contexto usado y los límites de 5 h y 7 días. Los panes
+nuevos de la sesión de tmux heredan la cuenta; los que ya estaban abiertos no. Los plugins y
+los MCP de usuario son por cuenta.
+
 ### Módulos
 
 | Módulo | Qué instala | Depende de |
@@ -154,6 +174,7 @@ se usan porque en teclado ABC escriben la ñ y el ¿.)
 | `aerospace` | AeroSpace (tiling estilo i3) + bordes fanzine con JankyBorders + `ventanita` (ventanitas de `alt+shift+a`, `alt+shift+n` y `alt+shift+s`) | base |
 | `sketchybar` | barra superior fanzine: workspaces de AeroSpace, app activa, volumen, batería, fecha. Oculta el menú de macOS | aerospace, terminal |
 | `notas` | `n` y `notas`: notas rápidas en iCloud Drive/Notas, organizadas por `#tag` y día | base |
+| `claude` | Claude Code (instalador oficial) y su barra de estado fanzine (cuenta, modelo, carpeta, contexto, límites de uso); `cuenta` para cambiar entre varias cuentas | base |
 | `apps` | Raycast, Karabiner-Elements | base |
 | `macos` | `defaults` para AeroSpace (Mission Control agrupado, Spaces compartidos entre pantallas, Dock oculto) y Finder | — |
 | `work` | gcloud, session-manager-plugin, sqlcl, openjdk, cloud-sql-proxy (no entra en `--all`) | base |
@@ -247,6 +268,7 @@ las Command Line Tools al día. Si falla, AeroSpace funciona igual, sin bordes.
 | `aerospace/aerospace.toml` | `~/.config/aerospace/aerospace.toml` | tiling estilo i3 |
 | `sketchybar/` | `~/.config/sketchybar` | `sketchybarrc` + `plugins/`; colores en `colors.sh` |
 | `borders/bordersrc` | `~/.config/borders/bordersrc` | borde rosa en la ventana con foco; `brew services` |
+| `bin/claude-statusline` | `~/.local/bin/claude-statusline` | `statusLine` en el `settings.json` de cada cuenta de Claude Code |
 
 Todo usa la misma paleta "fanzine" (tinta `#0b0b0b`, papel `#efe9dc`, rosa `#ff2a6d`,
 ácido `#f7e600`, sangre `#e10600`, xerox `#2de2e6`). Si cambias un color, cámbialo en todos.

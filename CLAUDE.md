@@ -21,6 +21,10 @@ opcionalmente, Linux. En una máquina nueva: clonar y correr `./bootstrap.sh`.
 - `bin/ventanita`: ventana flotante de Ghostty, centrada en el monitor actual, con un comando
   (`alt+shift+a` cheat, `alt+shift+n` n, `alt+shift+s` notas); la flota por window-id. Módulo
   aerospace. Si cambias la fuente de Ghostty, revisa ahí las medidas por celda.
+- `bin/claude-statusline` (módulo claude): barra de estado de Claude Code (cuenta, modelo,
+  carpeta, contexto, límites de uso). Las cuentas van una por `CLAUDE_CONFIG_DIR`: `~/.claude`
+  es la principal (nunca pongas la variable apuntando ahí: rompe el login) y `~/.claude-<alias>`
+  las demás; se cambian con la función `cuenta` de `zsh/zshrc` y el alias se ve en starship.
 - `modules/<nombre>.sh`: un módulo = `DESC`, `DEPS`, `is_installed()` (rápido, sin red) e
   `install()` (idempotente). Para agregar uno, súmalo también a `MODULES` en `bootstrap.sh`.
 - `lib/common.sh`: helpers (`log`, `link_file`, `ensure_block`, `load_brew_env`, `is_linked`,

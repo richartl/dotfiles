@@ -202,6 +202,92 @@ if (( $+commands[dot] )); then
 fi
 
 # ============================================================
+# cuenta: cuentas de Claude Code. Cada una vive en su propio directorio de
+# configuración (CLAUDE_CONFIG_DIR), con su login, settings, historial y plugins:
+# ~/.claude es la principal (se nombra por su correo) y ~/.claude-<alias> las demás.
+#   cuenta              lista las cuentas (● = la activa en esta shell)
+#   cuenta <alias>      usar esa cuenta en esta shell (y en la sesión de tmux: los
+#                       panes nuevos la heredan; los abiertos no)
+#   cuenta principal    volver a ~/.claude
+#   cuenta add <alias>  crear ~/.claude-<alias> y abrir el login
+# El alias se ve en el prompt (starship) y dentro de Claude Code (claude-statusline).
+# Ojo: CLAUDE_CONFIG_DIR apuntando a ~/.claude rompe el login (busca ~/.claude/.claude.json
+# en vez de ~/.claude.json); para la principal la variable se quita, no se pone.
+# ============================================================
+if (( $+commands[claude] )); then
+  # Correo con el que está logueada la cuenta de ese directorio (vacío si no hay login).
+  _cuenta_email() {
+    local f="$1/.claude.json"
+    [[ "$1" == "$HOME/.claude" ]] && f="$HOME/.claude.json"
+    [[ -f "$f" ]] && jq -r '.oauthAccount.emailAddress // empty' "$f" 2>/dev/null
+  }
+  # Alias de un directorio: su nombre sin ".claude-"; la principal, el usuario de su correo.
+  _cuenta_label() {
+    if [[ "$1" == "$HOME/.claude" ]]; then
+      local e; e="$(_cuenta_email "$1")"
+      print -r -- "${${e%%@*}:-principal}"
+    else
+      print -r -- "${${1:t}#.claude-}"
+    fi
+  }
+  # Directorio de un alias. La principal responde a "principal" y a su usuario de correo.
+  _cuenta_dir() {
+    case "$1" in
+      principal|"$(_cuenta_label "$HOME/.claude")") print -r -- "$HOME/.claude" ;;
+      *) print -r -- "$HOME/.claude-$1" ;;
+    esac
+  }
+  cuenta() {
+    local dir d cur="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+    case "${1:-}" in
+      "")
+        local mark plan
+        for d in "$HOME/.claude" "$HOME"/.claude-*(N/); do
+          mark=" "; [[ "$d" == "${cur%/}" ]] && mark="●"
+          if [[ "$d" == "$HOME/.claude" ]]; then
+            plan="$(env -u CLAUDE_CONFIG_DIR claude auth status 2>/dev/null)"
+          else
+            plan="$(CLAUDE_CONFIG_DIR="$d" claude auth status 2>/dev/null)"
+          fi
+          plan="$(jq -r 'if .loggedIn then (.planTier // .subscriptionType // .authMethod) else "sin login" end' <<<"$plan" 2>/dev/null)"
+          printf '%s %-12s %-32s %s\n' "$mark" "$(_cuenta_label "$d")" "$(_cuenta_email "$d")" "${plan:-?}"
+        done
+        ;;
+      add)
+        [[ -n "${2:-}" ]] || { print -u2 "uso: cuenta add <alias>"; return 1; }
+        dir="$HOME/.claude-$2"
+        [[ -d "$dir" ]] && { print -u2 "$dir ya existe; usa: cuenta $2"; return 1; }
+        mkdir -p "$dir"
+        # Arranca con la configuración de la principal (tema, permisos, barra). Los plugins
+        # y los MCP de usuario no se comparten: se vuelven a agregar en esa cuenta.
+        [[ -f "$HOME/.claude/settings.json" ]] && cp "$HOME/.claude/settings.json" "$dir/settings.json"
+        CLAUDE_CONFIG_DIR="$dir" claude auth login || return 1
+        cuenta "$2"
+        ;;
+      *)
+        dir="$(_cuenta_dir "$1")"
+        [[ -d "$dir" ]] || { print -u2 "no hay cuenta '$1' (crear: cuenta add $1)"; return 1; }
+        if [[ "$dir" == "$HOME/.claude" ]]; then
+          unset CLAUDE_CONFIG_DIR
+          [[ -n "${TMUX:-}" ]] && tmux set-environment -u CLAUDE_CONFIG_DIR
+        else
+          export CLAUDE_CONFIG_DIR="$dir"
+          [[ -n "${TMUX:-}" ]] && tmux set-environment CLAUDE_CONFIG_DIR "$dir"
+        fi
+        print -r -- "✻ cuenta: $(_cuenta_label "$dir") $(_cuenta_email "$dir")"
+        ;;
+    esac
+  }
+  _cuenta() {
+    local -a dirs opts
+    dirs=("$HOME"/.claude-*(N/:t))
+    opts=(principal add "${(@)dirs#.claude-}")
+    _describe 'cuenta' opts
+  }
+  compdef _cuenta cuenta
+fi
+
+# ============================================================
 # Ctrl-f: abrir un proyecto en tmux (tmux-sessionizer; en tmux es Ctrl+A f)
 # ============================================================
 if (( $+commands[tmux-sessionizer] )); then

@@ -8,8 +8,9 @@
 # ============================================================
 
 # Minimalista: carpeta, y solo dentro de un repo la rama y su estado. Nada de
-# contextos de k8s/aws/docker ni versiones de lenguajes.
-format = "$directory$git_branch$git_status$line_break$character"
+# contextos de k8s/aws/docker ni versiones de lenguajes. El único extra es la cuenta
+# de Claude Code, y solo cuando no es la principal.
+format = "$directory$git_branch$git_status${custom.claude}$line_break$character"
 
 [directory]
 style = "bg:#f7e600 fg:#0b0b0b bold"
@@ -32,3 +33,11 @@ format = "([ $all_status$ahead_behind ]($style) )"
 success_symbol = "[☠ ❯](bold #ff2a6d)"
 error_symbol = "[✖ ❯](bold #e10600)"
 vimcmd_symbol = "[❮](bold #f7e600)"
+
+# Cuenta de Claude Code distinta a la principal (función `cuenta` en zsh/zshrc):
+# el alias de ~/.claude-<alias>. Sin CLAUDE_CONFIG_DIR no aparece nada.
+[custom.claude]
+when = '[ -n "$CLAUDE_CONFIG_DIR" ]'
+command = 'basename "$CLAUDE_CONFIG_DIR" | sed "s/^\.claude-//"'
+style = "bg:#2de2e6 fg:#0b0b0b bold"
+format = "[ ✻ $output ]($style) "

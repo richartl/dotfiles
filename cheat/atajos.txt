@@ -80,6 +80,9 @@ dot | dot mac off / on     | Mac normal (presentar, prestarla) / volver al entor
 dot | cheat add / edit     | agregar / editar atajos de esta lista
 dot | n "texto #tag"       | nota rápida (sin tag = inbox)
 dot | notas [tag]          | buscar y abrir notas
+dot | cuenta               | cuentas de Claude Code: correo y plan (● = la activa)
+dot | cuenta <alias>       | usar esa cuenta en esta shell y sesión de tmux (principal = volver)
+dot | cuenta add <alias>   | nueva cuenta de Claude Code en ~/.claude-<alias> (abre el login)
 
 # ---------------------------------------------------------------- barra (sketchybar)
 barra | clic en un número   | ir a ese workspace

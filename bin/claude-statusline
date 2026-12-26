@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# claude-statusline: barra de estado de Claude Code en la paleta fanzine.
+#
+# Claude Code la corre con un JSON por stdin (settings.json → statusLine) y muestra, como
+# recortes: cuenta (alias y correo), modelo, carpeta, contexto usado y los límites de uso
+# del plan (5 h y 7 días; aparecen después de la primera respuesta). Con dos cuentas Max,
+# el alias es lo que dice cuál estás gastando.
+#
+# La cuenta sale del directorio de configuración: CLAUDE_CONFIG_DIR o, si no llega al
+# entorno, la ruta del transcript (<config>/projects/<proyecto>/<sesión>.jsonl). ~/.claude
+# es la principal (se nombra por su correo) y ~/.claude-<alias> las demás (función `cuenta`
+# de zsh/zshrc). Módulo claude; enlazado a ~/.local/bin/claude-statusline.
+set -uo pipefail
+export LC_ALL=C
+
+input="$(cat)"
+command -v jq >/dev/null 2>&1 || { printf 'claude'; exit 0; }
+
+# Un solo jq. Separador \x1f para que los campos vacíos no se pierdan en read.
+IFS=$'\x1f' read -r model dir transcript ctx five seven <<<"$(jq -r '[
+  (.model.display_name // .model.id // ""),
+  (.workspace.current_dir // .cwd // ""),
+  (.transcript_path // ""),
+  (.context_window.used_percentage // ""),
+  (.rate_limits.five_hour.used_percentage // ""),
+  (.rate_limits.seven_day.used_percentage // "")
+] | map(tostring) | join("\u001f")' <<<"$input" 2>/dev/null)"
+
+# Directorio de configuración → cuenta.
+cfg="${CLAUDE_CONFIG_DIR:-}"
+[[ -z "$cfg" && "$transcript" == */projects/* ]] && cfg="${transcript%/projects/*}"
+cfg="${cfg:-$HOME/.claude}"
+cfg="${cfg%/}"
+acct_file="$cfg/.claude.json"
+[[ "$cfg" == "$HOME/.claude" ]] && acct_file="$HOME/.claude.json"
+email=""
+[[ -f "$acct_file" ]] && email="$(jq -r '.oauthAccount.emailAddress // empty' "$acct_file" 2>/dev/null)"
+if [[ "$cfg" == "$HOME/.claude" ]]; then
+  label="${email%%@*}"
+  label="${label:-principal}"
+else
+  label="${cfg##*/}"
+  label="${label#.claude-}"
+fi
+
+# Paleta fanzine (RGB): tinta, papel, gris, rosa, ácido, sangre, xerox.
+tinta='11;11;11' papel='239;233;220' gris='42;42;42' rosa='255;42;109'
+acido='247;230;0' sangre='225;6;0' xerox='45;226;230'
+seg() { printf '\033[48;2;%sm\033[38;2;%sm %s \033[0m ' "$1" "$2" "$3"; }
+pct() { local n; n="$(printf '%.0f' "$1" 2>/dev/null)"; printf '%s' "${n:-0}"; }
+
+cuenta="✻ $label"
+[[ -n "$email" && "${email%%@*}" != "$label" ]] && cuenta="$cuenta · $email"
+seg "$xerox" "$tinta" "$cuenta"
+[[ -n "$model" ]] && seg "$acido" "$tinta" "$model"
+[[ -n "$dir" ]] && seg "$rosa" "$tinta" "${dir##*/}"
+
+if [[ -n "$ctx" ]]; then
+  bg="$gris"
+  (( $(pct "$ctx") >= 80 )) && bg="$sangre"
+  seg "$bg" "$papel" "ctx $(pct "$ctx")%"
+fi
+
+if [[ -n "$five" || -n "$seven" ]]; then
+  uso="" worst=0 bg="$gris"
+  [[ -n "$five" ]] && uso="5h $(pct "$five")%"
+  [[ -n "$seven" ]] && uso="${uso:+$uso · }7d $(pct "$seven")%"
+  # shellcheck disable=SC2086 # cada porcentaje es una palabra
+  for p in $five $seven; do (( $(pct "$p") > worst )) && worst="$(pct "$p")"; done
+  (( worst >= 90 )) && bg="$sangre"
+  seg "$bg" "$papel" "$uso"
+fi
